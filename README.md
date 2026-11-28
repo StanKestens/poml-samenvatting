@@ -31,7 +31,10 @@ Samenvatting van het vak *Principles of Machine Learning* (KU Leuven, Master Com
 ## PDF downloaden
 
 De meest recente PDF wordt automatisch gebouwd bij elke push:
-**[POML-samenvatting.pdf](../../releases/latest/download/POML-samenvatting.pdf)**
+**[POML-samenvatting.pdf](https://github.com/StanKestens/poml-samenvatting/releases/latest/download/POML-samenvatting.pdf)**
+
+Elke build bewaart de PDF ook als *artifact* (90 dagen beschikbaar):
+ga naar **[Actions → Build PDF](https://github.com/StanKestens/poml-samenvatting/actions/workflows/build-pdf.yml)**, klik op de bovenste (meest recente) run en download onderaan bij **Artifacts** het bestand `POML-samenvatting` (zip met de PDF).
 
 ## Compileren
 

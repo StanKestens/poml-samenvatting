@@ -1,0 +1,43 @@
+name: Build PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "main.tex"
+      - "fotos/**"
+      - ".github/workflows/build-pdf.yml"
+  workflow_dispatch:   # handmatig starten via de Actions-tab
+
+permissions:
+  contents: write      # nodig om de release aan te maken/bij te werken
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compileer LaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+
+      - name: Hernoem PDF
+        run: mv main.pdf POML-samenvatting.pdf
+
+      - name: Publiceer als release "latest"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Laatste versie samenvatting
+          body: "Automatisch gebouwd vanuit commit ${{ github.sha }}."
+          files: POML-samenvatting.pdf
+          make_latest: true
+
+      - name: Upload ook als build-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: POML-samenvatting
+          path: POML-samenvatting.pdf

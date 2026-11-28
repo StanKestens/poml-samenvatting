@@ -28,6 +28,11 @@ Samenvatting van het vak *Principles of Machine Learning* (KU Leuven, Master Com
 └── TODO.md
 ```
 
+## PDF downloaden
+
+De meest recente PDF wordt automatisch gebouwd bij elke push:
+**[POML-samenvatting.pdf](../../releases/latest/download/POML-samenvatting.pdf)**
+
 ## Compileren
 
 ```bash

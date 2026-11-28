@@ -1,7 +1,7 @@
 # Principles of Machine Learning — Samenvatting
 
 Samenvatting van het vak *Principles of Machine Learning* (KU Leuven, Master Computerwetenschappen, academiejaar 2026–2027), geschreven in LaTeX.
-
+(git is gemaakt met behulp van AI)
 ## Inhoud
 
 1. Introduction

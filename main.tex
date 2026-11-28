@@ -1,0 +1,1950 @@
+% ============================================================
+%  Principles of Machine Learning — Summary
+% ============================================================
+\documentclass[11pt,a4paper]{report}
+
+% ---------- Packages ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{graphicx}
+% Toont een placeholder i.p.v. een fout als een afbeelding ontbreekt
+\newcommand{\safegraphics}[2][]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox{0.6\linewidth}{\centering\small Ontbrekende afbeelding:\\ \texttt{\detokenize{#2}}}}}}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[skip=6pt plus 1pt, indent=0pt]{parskip}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amssymb}
+\usepackage{todonotes}
+
+% ---------- Colours ----------
+\definecolor{accent}{HTML}{1F2A44}   % dark navy
+\definecolor{rulegray}{HTML}{9A9A9A}
+\definecolor{bggray}{HTML}{F3F4F6}
+\definecolor{notegray}{HTML}{555555}
+
+% ---------- Headings ----------
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{accent}}
+  {\normalsize\scshape\mdseries Chapter \thechapter}{0.4em}{}
+  [{\vspace{4pt}\titlerule[0.4pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{30pt}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{accent}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\paragraph}[runin]
+  {\normalfont\bfseries}{}{0pt}{}[.]
+
+% ---------- Header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\fancyhead[L]{\small\scshape\leftmark}
+\fancyhead[R]{\small\scshape Principles of Machine Learning}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+
+% slide screenshot, centred inside the current list item
+\newcommand{\slide}[2][0.9\linewidth]{%
+  \par\smallskip
+  {\centering\includegraphics[width=#1]{#2}\par}%
+  \smallskip}
+
+% ---------- Environments ----------
+% Theory is written as plain running text (like course notes).
+% Use \term{...} to highlight a key concept the first time it appears.
+\newcommand{\term}[1]{\textbf{\color{accent}#1}}
+
+\tcbset{
+  notesbase/.style={
+    enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+    colback=white, left=8pt, right=8pt, top=3pt, bottom=3pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\bfseries, coltitle=black,
+    attach title to upper, after title={.\enspace}
+  }
+}
+
+% Definition:  \begin{definition}{Name}[optional-label] ... \end{definition}
+\NewTColorBox[auto counter, number within=chapter,
+  crefname={definition}{definitions}]{definition}{ m o }{
+  notesbase,
+  colback=bggray,
+  borderline west={2pt}{0pt}{accent},
+  coltitle=accent,
+  title={Definition~\thetcbcounter~(#1)},
+  IfValueT={#2}{label={def:#2}}
+}
+
+% Example:  \begin{example}[optional title] ... \end{example}
+\NewTColorBox[auto counter, number within=chapter,
+  crefname={example}{examples}]{example}{ o }{
+  notesbase,
+  borderline west={0.6pt}{0pt}{rulegray},
+  fonttitle=\itshape\bfseries,
+  title={Example~\thetcbcounter\IfValueT{#1}{~(#1)}}
+}
+
+% Sidenote:  \begin{sidenote}[optional label] ... \end{sidenote}
+\NewTColorBox{sidenote}{ O{Note} }{
+  notesbase,
+  borderline west={0.6pt}{0pt}{rulegray},
+  fontupper=\small\color{notegray},
+  title={\scshape #1}, coltitle=notegray,
+  fonttitle=\small\mdseries,
+  top=2pt, bottom=2pt
+}
+% ---------- Algorithms ----------
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\algrenewcommand\alglinenumber[1]{\footnotesize\color{rulegray}#1}
+
+% Algorithm:  \begin{algo}{Name}[optional-label] ... \end{algo}
+\NewTColorBox[auto counter, number within=chapter,
+  crefname={algorithm}{algorithms}]{algo}{ m o }{
+  notesbase,
+  borderline north={0.8pt}{0pt}{accent},
+  borderline south={0.8pt}{0pt}{accent},
+  title={Algorithm~\thetcbcounter~(#1)},
+  coltitle=accent,
+  titlerule=0.4pt, colbacktitle=white,
+  titlerule style={rulegray},
+  IfValueT={#2}{label={alg:#2}},
+  before upper={\begin{algorithmic}[1]},
+  after upper={\end{algorithmic}}
+}
+% ---------- Math macros ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\vect}[1]{\bm{#1}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% ============================================================
+\begin{document}
+
+% ---------- Title page ----------
+\begin{titlepage}
+  \centering
+  \vspace*{6cm}
+  {\scshape\Large KU Leuven\par}
+  \vspace{1.2cm}
+  \rule{\linewidth}{0.8pt}\par\vspace{0.4cm}
+  {\Huge\bfseries\color{accent} Principles of Machine Learning\par}
+  \vspace{0.3cm}
+  \rule{\linewidth}{0.4pt}\par
+  \vspace{0.8cm}
+  {\Large\itshape Summary\par}
+  \vfill
+  {\large Stan\par}
+  \vspace{0.2cm}
+  {Academic year 2026--2027\par}
+\end{titlepage}
+
+\tableofcontents
+
+% ============================================================
+\chapter{Introduction}
+
+\section{What is machine learning?}
+
+\begin{definition}{Machine learning}[ml]
+Machine learning is de studie van hoe we programmas performantie op bepaalde taken beter kunnen worden door (hun eigen) ervaring.
+\end{definition}
+
+\begin{sidenote}
+Performantie kan hier snelheid of accuraatheid zijn, ervaring zijn eerdere observaties.
+\end{sidenote}
+
+Typisch zal dit voordelig zijn als we niet weten hoe we het moeten programmeren.
+
+\begin{example}
+Het classificeren van foto's.
+\end{example}
+
+\section{Soorten leertaken}
+
+\begin{definition}{Descriptief leren}
+Gegeven een dataset, \textbf{beschrijf} enkele patronen van de dataset.
+\end{definition}
+
+\begin{definition}{Function learning}
+Het leren van een functie $f : X \to Y$ die de data fit.
+\end{definition}
+
+Deze functie zal nuttig zijn om $Y$ te predicten uit $X$. Vaak zal een familie functies $F$ gegeven zijn en is het onze taak om de $f \in F$ te zoeken die de beste fit geeft bij de dataset. Dit kan inhouden om de juiste parameters te kiezen (denk aan lineaire regressie) om zo een bepaalde \term{loss functie} te minimaliseren.
+
+\begin{example}
+\textbf{lineaire regressie} : zoek $a,b$ zodat $y=ax +b$ de data zo goed mogelijk past , dit houdt in dat $\Sigma (f(x)-y)^2$ geminimaliseerd is
+\end{example}
+\begin{definition}{Distribution leren}
+    Doel : gegeven een set drawn van een distributie, leer deze distributie (statistiek)
+\end{definition}
+Als de familie van functies gegeven is, noemen we het zoeken \textbf{parametric}, anders is het non-parametric, dan zullen we ook de structuur van het model zoeken.
+\subsection{Predictief leren}
+\begin{definition}{Predictief leren}
+    Gegeven een beschrijving van iets, predict een eigenschap. 
+\end{definition}
+\begin{example}
+    mails in spam/non-spam, forecasten van weer
+\end{example}
+We maken hier het volgende onderscheidt, oftewel zal het resultaat een aantal predictions zijn, dit noemen we \textbf{transductive learning}. Of we krijgen een functie $f$ die het label van elke unlabeled instantie, dit is \textbf{inductive}.
+\begin{definition}{Over- en underfitting}
+    Over fitten is het accuraat willen voorspellen van de data, waardoor je algemeenheid verliest, underfitting is een te simpel model willen hanteren voor de data
+   
+\end{definition}
+ \begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 13.03.53.png}
+        \caption{Links naar rechts : under, correct, over fitting}
+\end{figure}
+\subsection{soorten data}
+We hebben verder ook \textbf{levels of supervision}, dit is hoe gecontroleerd de data is:
+\begin{itemize}
+    \item \textbf{Supervised} : alle data is gelabeled
+    \item \textbf{Unsupervised} : alle data is unlabeled, dit soort modellen zijn vaak niet direct predictief
+    \item \textbf{Semi-supervised }: sommige (weinig) data gelabeled
+\end{itemize}
+\subsubsection{Semi-supervised}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 13.09.13.png}
+    \caption{Semi-supervised dataset}
+\end{figure}
+Een speciaal geval hiervan is \textbf{PU-learning} waar enkel "positive/unlabeled" voorkomt.
+\textbf{Weakly supervised} houdt in dat we partiele informatie hebben over een label (denk een eigenschap, deel van een set, heeft een van meerdere labels,...-
+)
+\subsubsection{Unsupervised learning}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 13.09.50.png}
+    \caption{Unsupervised dataset}
+\end{figure}
+Het idee is als volgt, ondanks dat we de labels niet kennen, kunnen we wel een structuur onderscheiden, dit process noemen we clustering.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-04 at 13.13.01.png}
+    \caption{Relatie tusen verschillende soorten supervisie settings}
+\end{figure}
+\begin{definition}{Reinforcement learning}
+    Een agent kan in verschillende staten zijn, het kan acites nemen, die reward geven in de long run. Het doel is om een functie $f$ te vinden die in elke staat de beste actie onderneemt.
+    \textbf{Belangrijk} supervision is indirect! de learner wordt niet verteld wat de beste actie is, het ziet echter sequences $(x_i, y_i,r_i)$ met $y_i$ een actie genomen in staat $x_i$, $r_i$  is de reward, maar we willen dus niet noodzakelijk direct $r_i$ maximaliseren
+\end{definition}
+\begin{example}
+    schaken, het opgeven van een stuk kan op grotere termijn een voordeel geven
+\end{example}
+
+\section{Input data formats}
+Input wordt vaak gezien als een set van instanties die i.i.d zijn en een random sample van een distributie, vaak opgeslagen in een tabel, maar andere opties zijn ook mogelijk.
+\begin{itemize}
+    \item Sequenties, we kunnen voorspellingen doen per sequentie, element, een element kan een getaln, symbool,... zijn
+    \item Bomen
+    \item Grafen
+    \item Raw data
+    \item Kennis (een verzameling regels, feiten, definities)
+\end{itemize}
+Soms zullen we data moeten \textbf{wranglen} om ze in het juiste formaat te krijgen. Of eigenschappen moeten selecteren, of nieuwe contrueren op basis van de gegeven
+\section{Output formaten}
+Output is een model , verschillende types bestaan.
+\begin{itemize}
+    \item Functies
+    \item Conjuctive concepten : een set van voorwaarden die allemaal waar moeten zijn (vb $x\in C \iff condition1(x) \wedge condition2(x)\wedge\dots$)
+    \item Rule sets : if then 
+    \item beslissings bomen
+    \item neurale netwerken
+    \item probalistic graphical models
+\end{itemize}
+% ============================================================
+\chapter{Introductie tot supervised leren}
+
+\section{Leren van labeled examples}
+\begin{definition}{Leren}
+Gegeven een set $<x,y>$ waarbij x een datapunt is en $y$ een label. Output : een model dat voor een nieuw datapunt $x'$ een label $y'$ genereerd.
+\end{definition}
+\subsection{Hoe beschrijven we de voorbeelden?}
+\textbf{Feature construction}, dit is een kunst en een skill.
+Een \textbf{fixed length feature vector} is als we m features vastleggen elk met $v_i$ mogelijke antwoorden waardoor we een element kunnen vastleggen door zijn m features values op te slagen in een tabel.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 13.39.53.png}
+\end{figure}
+\\
+\textbf{Soorten features:}
+\begin{itemize}
+    \item Bool
+    \item Nominal (bvb genre)
+    \item Linear (getallen : discreet of continu)
+    \item Hierarchie
+\end{itemize}
+\subsection{Representerende modellen}
+\begin{definition}{Hypothese space}
+Deze ruimte bevat alle mogelijke legale hypotheses die het algoritme kan bekijken.  
+\end{definition}
+Legaal betekent hier dat het voldoet aan de voorwaarden (bvb bij lineaire regressie mag $f(x) = 3x+2$ maar $f(x) = x^2 + sin(x)$ niet.
+\subsubsection{Vaste grote hypothese klassen}
+Stel dat we aannemen dat er een relatie is tussen de features en de target voordat we de data zien.
+\\ Klassieke voorbeelden zijn:
+\begin{itemize}
+    \item Lineaire regressie $F(x) = w_1X_1+\dots+w_dX_d$
+    \item Logische regressie $P(Y=1|x,w) = \frac{exp(w_0+\Sigma w_j \times x_d)}{1+exp(w_0+\Sigma w_j \times x_d)}$
+    \item Naive bayes 
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 14.00.05.png}
+        \caption{Naive bayes}
+    \end{figure}
+\end{itemize}
+\subsection{Learning models}
+\subsubsection{Binary classificatie}
+Gegeven een set van positieve en negatieve voorbeelden. Is het doel dat alle toekomstige voorbeelden correct labeled.
+
+Het probleem hiermee:
+Stel we hebben 4 features en 2 klassen:
+16 mogelijke voorbeelden, 
+$2^16$ mogelijke manieren voor labels
+stel we laten alle foute voorbeelden weg bvb 7: $2^9$ opties nog
+\textbf{Oplossing : Inductieve bias}
+Moeten assumpties maken, ervaring enkel laat ons geen conclusies maken. 2 soorten bias:
+\begin{enumerate}
+    \item \textbf{Restrictie} : limieteren van hypothese space, bvb met regels, rechte lijnen,...
+    \item \textbf{Preference}, het verkiezen van "simpele" modellen.
+\end{enumerate}
+\subsubsection{Soorten leren}
+Op een hoog niveau leren algoritmes een van de volgende dingen
+\begin{enumerate}
+    \item functie
+    \item conditional probability
+    \item join prob
+\end{enumerate}
+Het leren bestaat uit 2 stappen: 1. searching through hypothese ruimte, 2. evalueren kandidaat hypotheses
+Vaak zal dit discreet (combinatorische zoektocht), of continu (bvb gradient descent) zijn.
+\textbf{Evalueren van kandidaat modellen:} Afweging : hoe goed fit het de data vs hoe complex is het model
+% ============================================================
+\chapter{Nearest neighbors}
+
+\section{Algoritms}
+\begin{algo}{kNN}[nn]
+    \Require dataset $T = \{x_i,y_i\}, j \in \{1,\dots,n\}$. Example $e$
+    \State $pq \gets \text{queue length k}$
+    \For{$\text{all examples $(x_i,y_i)$ in T}$}
+    \If{dist(e,$x_j$) < pq.max} pq.enqueue($x_j,y_j$)
+    \EndIf
+    \EndFor
+    \State $ Prediction \gets combine(y_j\in pq)$ 
+    
+\end{algo}
+Op te merken hier is dat we geen expliciet "model" bouwen, elke vraag gaan een nieuw model bouwen.
+
+
+\section{Welke distance functies zijn mogelijk?}
+Bij \textbf{Similarities} zal een hoger nummer meer gelijkheid aanduiden, bij afstanden (\textbf{distances}) omgekeerd.
+Regels:
+\begin{itemize}
+    \item $dist(i,j) \geq 0$
+    \item $dist(i,i) = 0$
+    \item $dist(i,j) = dist(j,i)$
+    \item driehoeksgelijkheid
+\end{itemize}
+Kunnen snel van distance -> sim (het inverse nemen) + 1
+\textbf{Klassieke afstanden}
+\begin{itemize}
+    \item $Hamming(x,y) = \Sigma -\delta(x_i \neq y_i)$
+    \item Manhatten
+    \item Euclidian
+\end{itemize}
+Deze laatste 2 horen enkel bij real valued features
+\textbf{Set comparisons}
+We zien Jaccard Similarity : grote van de doorsnede over de grote van de unie
+$sim(S_i;S_j) = \frac{|S_i \cap S_j|}{|S_i \cup S_j| }$
+\textbf{Jaccard distance} 1- sim
+
+Bij gestructureerde objecten:\\
+Edit distance voor strings (cat, car) = 1
+Cosine similarity voor 2 vectoren
+
+\section{Hoe expressief is kNN?}
+De vraag hier is hoe complex de concepten zijn die kNN kan representeren, hoe "carved" het de partitie feature space?
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 14.49.32.png}
+    \caption{Afhankelijkheid van k}
+\end{figure}
+kNN heeft typisch "jagged" beslissings surfaces, als oplossing kunnen we hiervoor single instance, clustering,...
+
+\section{Hoe comvineren we de buren voor een prediction te maken?}
+\subsection{Gokken van klasse}
+\begin{itemize}
+    \item Meest voordehand liggende is de meerderheid. Echter niet altijd correct
+    \item \textbf{Oplossing}: distance weighted kNN:
+    $f(x_q) = argmax_y \Sigma_k w_i \mathbb{I}[y_j=y]$, $w_i = \frac{1}{dist(x_q,x_i)^2}$
+\end{itemize}
+\subsection{Real values prediction}
+\begin{itemize}
+    \item Gemiddelde is obvious:
+    \item \textbf{Beter} lokaal model, dat we gaan leren op de k-nearest neighbors
+\end{itemize}
+\section{Gevaren bij kNN?}
+\begin{enumerate}
+    \item Verschillende schalen van feature values:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 14.56.58.png}
+    \end{figure}
+    \textbf{Oplossing:} min max normalisatie:
+    $x_{i,k} = \frac{x_{i,k} - min_j x_{j,k}}{max_j x_{j,k} - min_j x_{j,k}}$
+    \item Irrelevante features, het kan bvb zijn dat maar 2 van de 20 features van belang zijn. 
+    \textbf{Oplossingen}: nadenken over de feature space
+    \item Hoge dimensie curse -> data spread out
+    \item Prediction time : $O(nd)$ n aantal voorbeelden, d dimensie
+    \textbf{Oplossingen}
+    \begin{itemize}
+        \item Efficiente structuren (kd boom)
+        \item Locaal sensitive hashing - hashing om de meest waarschijnlijke nearest neighbors te vinden
+        \item product quantization - compress the data en approximate 
+    \end{itemize}
+\end{enumerate}
+
+\chapter{Decision trees}
+\section{Wat zijn decision trees}
+Intuitief :
+  Procedure waar we een vraag stellen, afhankelijk van het antwoord stellen we een volgende vraag, dit herhalen we tot we een beslissing hebben.
+
+\begin{example}
+    Wil ik tennis spelen vandaag?
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-04 at 15.15.59.png}
+    \end{figure}
+\end{example}
+\begin{definition}{Decision tree}
+  Gegeven een set input attributen $X_1,\dots,X_n$ en target $Y$, kunnen de vragen enkel over $X_i$s gaan, en het resultaat een value aan $Y$ geven.
+  De input space $X$, $x\in X \implies x = (x_1,\dots,x_n) $ en er bestaat een functie $f : X \xrightarrow{} Y$
+\end{definition}
+\begin{example}
+    In het vorige voorbeeld: $X_1 = Outlook,X_2 = ... Y = Tennis(Yes,No) $ en $Tree : Outlook \times Humidity \times Wind \xrightarrow{} Tennis$
+\end{example}
+\textbf{Representatie kracht}
+Als alle input attributen bool zijn kunnen we alle boolean functies representeren. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-04 at 15.36.31.png}
+\end{figure}
+\textbf{Continue input attributen:}
+Oplossing : vergelijking testen  $X_1 < 0.5$
+
+\textbf{Wat is het nut van bomen?}
+Heel efficient om te leren, goede predictive accuracy, interpreteerbaar
+
+\section{Leren van bomen uit data}
+\begin{definition}{Problem}
+    Zoeken tree $T: X \xrightarrow{} Y$, we maken de assumptie dat er een onbekende $f: X \xrightarrow{} Y$ en dataset $(x,f(x))\in D $
+\end{definition}
+\textbf{Taak 1:} Klein mogelijke $T$ zoeken die aan $\forall (x,f(x))\in D : T(x) = f(x)$ voldoet. Dit laat toe de linken in de dataset te vinden. Vooral van theoretisch belang want we zoeken een $T$ die accuraat is over $\mathcal{D}$ (de distributie).\\
+\textbf{Taak 2}:
+Zoeken $T$ zodat voor alle x uit $\mathcal{D} T(x)$ heel dicht bij $f(x)$.
+Formeel willen we een loss functie $l: Y \times Y \xrightarrow{} \mathbb{R}$ die laat weten hoe slecht het is om $y_1$ te predicten als het antwoorden $y_2$ was. Het risk $R$ van T is de verwachte l waarde over heel $\mathcal{D}$.
+We kennen echter $\mathcal{D}$ niet, dus zullen we heuristieken gebruiken : klein zijn, generaliseerd goed.
+
+\subsection{Leren van DT : basis principe}
+Deze aanpak heet de : top down induction of decision trees
+Filosofie: We beginnen met een dataset D, en zoeken testen zodat voorbeelden in D met gelijke antwoorden tenden dezelfde antwoorden voor Y te hebben. We blijven dit herhalen (recursief) tot er geen splits meer mogelijk zijn
+\begin{sidenote}
+    Op te merken hier is dat bomen ook altijd als if-then-rules kunnen herschreven worden.
+\end{sidenote}
+Belangrijke vragen:
+\begin{itemize}
+    \item Beste testen zoeken
+    \item Wanneer stoppen met splitten van nodes
+\end{itemize}
+\subsection{Kiezen van testen - informatie theorie}
+Classificatie boom, een goede test geeft veel "informatie" over de klasse, maar wat is informatie?
+https://youtu.be/l6DKRf-fAAM?si=6z5qcamHqdF0C90P
+\begin{example}
+    Stel hebben 100 objecten die uit 4 klassen bestaan, en willen elke klasse encode, dat is het afhankelijk van de kans op elke klasse mogelijk voordeliger om A = 0 B = 10 C = 110 D = 111 te hanteren
+\end{example}
+Algemener:set met values $c_1,\dots,c_k$ met kansen $p_1,\dots,p_k$ bestaat er een encoding die gemiddeld e bits gebruikt met $e = - \Sigma_k p_ilog_2(p_i)$. We noemen e de entropy.
+Bij een klasse S van objecten $(x,y)$ met y kan k verschillende klassen $c_i$ zijn.
+Werken we met $CE(S) =- \Sigma_k p_ilog_2(p_i), \quad p_i = \frac{|(x,y)\in S, y = c_i|}{|S|} $
+\textbf{Informatie gain} van een vraag : verwachte reductie van entropie na een antwoord te krijgen op de vraag t
+$IG(S,t) = CE(S) - E[CE(S_i)] = CE(S) - \Sigma^o_i \frac{|S_i|}{|S|}CE(S_i)$
+\textbf{Regressie modellen}
+Stel dat Y numeriek is, dan zullen we iets gelijkaardig doen : 
+\textbf{Varianatie reductie}, vragen zoeken die subsets maken waar de variantie zo laag mogelijk is:
+$VR(S,t) = Var(S) - \Sigma^o_i \frac{|S_i|}{|S|} Var(S_i)$\\
+Wanneer moeten we stoppen met het splitten van nodes? Bij task 2 moeten we opassen voor overfitting.
+\begin{example}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-04 at 16.30.21.png}
+    \end{figure}
+\end{example}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-04 at 16.33.24.png}
+\end{figure}
+Avoiden op 2 manieren:
+\begin{enumerate}
+    \item "cautious splitting": niet splitten tenzij zeker dat het betekenis heeft, dit zal typisch een validatie set nodig hebben waarbij we de accuraatheid op "ongeziene" data zullen estimaten
+    \item "post-pruning": achteraf kijken of we branches kunnen prunen die niet veel toevoegen
+\end{enumerate}
+\section{Een algemeen algoritme}
+\begin{algo}{TDIDT}[tdidt]
+	\Function{TDIDT}{$E$}
+	\If{alle voorbeelden in $E$ hebben dezelfde klasse \textbf{or} geen goede test}
+	\State \Return blad met meest voorkomende klasse in $E$
+	\Else
+	\State $t \gets$ beste test (bv.\ max.\ information gain)
+	\For{elke uitkomst $o_i$ van $t$}
+	\State $E_i \gets \{e \in E \mid t(e) = o_i\}$
+	\State $T_i \gets$ \Call{TDIDT}{$E_i$}
+	\EndFor
+	\State \Return knoop met test $t$ en kinderen $T_1,\dots,T_k$
+	\EndIf
+	\EndFunction
+\end{algo}
+
+\chapter{Ensemble Methods}
+Motivatie : Kunnen we het performance enhancen door meerdere modellen te leren?
+Idee:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-08 at 22.03.58.png}
+\end{figure}
+\section{Hoe genereren we meerdere modellen?}
+\subsection{Bagging \& random forests}
+Het \textbf{doel} hier zal zijn om meerdere te krijgen met ongecorreleerde errors.\\
+\textbf{Probleem:} 1 training set\\
+\textbf{Oplossing: } bootstrappen, generate $S'$ door $|S|$ willekeurige elemnten met herplaatsing van $S$ te nemen.
+$P(x\in S') \approx 63\%$
+We zullen dus $S_t, t \in 1,\dots,T$ generaten, en dan voor elke $S_t$ een model trainen. Dit concept heet \textbf{bagging} (bootstrap aggregating).
+Dit concept van bagging werkt in principe voor alle soorten learners, maar het beste voor onstabiele(kleine aanpassingen in data $\xrightarrow{}$ grote veranderingen in output.\\
+\textbf{Intuitie:}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-08 at 22.12.08.png}
+\end{figure}
+We kunnen veel moeite spenderen om met de noisy voorbeelden te werken, maar als we aan bagging gaan doen, zal deze vaak niet in de sample zitten, dus niet in het model.
+s
+\textbf{Random forests: } in deze variant van bagging gaan we heel veel decisions trees maken adhv de ge bootstrapte data 
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-08 at 22.23.14.png}
+\end{figure}
+
+\subsection{Boosting}
+Motivatie : combineren van verschillende "weak learners" die eigenlijk maar net beter zijn als random guessing
+\subsubsection{Adaboost}
+\begin{enumerate}
+    \item We leren additieve modellen iteratief $F(X) = a_1h_1(X)+\dots+ a_th_t(X)$
+    Idee 1: het aanduiden van gewichten aan voorbeelden die misclassified zijn - 
+    Idee 2: Prediction is a weighted model waar meer accurate modellen een hoger gewicht hebben.
+
+    \item \textbf{Welke modellen moeten we kiezen?} Stel onze huidige functie is:
+    $F(X)_{m-1} = a_1h_1(X)+\dots+ a_{m-1}h_{m-1}(X)$ voeg $a_mh_m(X)$ toe aan het model.   \\
+    Willen : $E = \Sigma_i^N e^{-y_i(F_{m-1}(x_i) + \alpha_mh_m(x_i))}$ minimaliseren: $y_i*F(x_i)$ is de margin van vb i, positief als ensemble correct gokt en groeit met confidence, $e^{(-margin)}$ is dus klein voor juiste en heel zekere beslissingen.
+    \begin{sidenote}
+        Error: gemeten verschil tussen true en predicted values\\
+        Loss: Impact of consequenties van een error
+    \end{sidenote}
+
+    \item \textbf{Welke classifier moeten we nemen?}\\
+    Als we E willen minimaliseren.
+    \slide{fotos/Screenshot 2026-10-09 at 10.15.07.png}
+    \slide{fotos/Screenshot 2026-10-09 at 10.15.30.png}
+
+    \item \textbf{In Praktijk:} diepte gelimiteerde beslissingsboom, vaak diepte 5-6. We zien ook het volgende:
+    \slide[0.7\linewidth]{fotos/Screenshot 2026-10-09 at 10.22.38.png}
+\end{enumerate}
+
+\section{Manipuleren van input en output:}
+Aanpak: verschillende learners zien verschillende subsets van features, dit leidt vaak tot gemixte resultaten.
+\begin{example}
+    Stel we hebben k>2 klassen:
+    \begin{enumerate}
+        \item Enkele learners zullen meerdere klassen predicten:
+        \slide[0.5\linewidth]{fotos/Screenshot 2026-10-09 at 10.30.50.png}
+
+        \item We kunnen ook voor 1 vs rest gaan, k binary classifiers leren:
+        \slide[0.6\linewidth]{fotos/Screenshot 2026-10-09 at 10.31.29.png}
+
+        \item We kunnen ook encode door partities van labels $\xrightarrow{}$ 2 subsets, en hiermee kunnen we dan $\log_2(k)$ models maken.
+        \slide[0.75\linewidth]{fotos/Screenshot 2026-10-09 at 10.41.29.png}
+    \end{enumerate}
+\end{example}
+
+\subsection{Error-correcting codes}
+\begin{enumerate}
+    \item Ensemble methods voor multiclass problemen:
+    Kunnen een T bit code woord bouwen voor elke klasse. En dan gaan welke kijken voor een nieuw voorbeeld waar de hamming distance het kleinste voor is. Dit zal de klasse zijn die we assignen.
+    \slide{fotos/Screenshot 2026-10-09 at 11.05.50.png}
+\end{enumerate}
+
+\section{Waarom werken ensembles?}
+\subsection{Bias/Variance verklaring}
+\begin{definition}{Expected prediction error}
+Gegeven een nieuw datapunt x, $E_p[(y-h(x))^2]$, waarbij y de echte label is, h(x) predicted.
+    
+\end{definition}
+Stel nu dat de echte functie $f(x)$ dan zal 
+$E_p[(y-h(x))^2] = (h(x)-f(x))^2 + E_p[(h(x)-h(x))^2] +  E_p[(y-f(x))^2]$
+Hier hebben we dus bias + variantie (fluctuatie door variatie in data) + noise in data
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-09 at 11.20.17.png}
+    \caption{Bias}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-09 at 11.20.33.png}
+    \caption{Variantie}
+\end{figure}
+Typisch zal \\
+\textbf{Bias} volgen uit 
+\begin{itemize}
+    \item Incorrecte assumpties
+    \item Te algemene classifiers
+    \item limieten van model
+\end{itemize}
+Dit leidt tot \textbf{underfitting}
+en \textbf{Variantie}:
+\begin{itemize}
+    \item Statistische bronnen $\xrightarrow{}$ classifiers zijn te local
+    \item computation sources - beslissingen gemaakt op subset data, randomisatie in learning algo,...
+\end{itemize}
+wat leidt tot \textbf{overfitting}
+Ensembles kunnen beide beantwoorden!
+\textbf{Bagging} als de bootstrap approx werkt, zal er minder variantie zijn zonder bias te veranderen.
+\textbf{Boosting} langs de andere kant helpt met bias
+\subsection{Representation verklaring}
+Het kan zijn dat de target functie buiten de hypothese klasse ligt, hierbij zijn ensembles ook nuttig:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-09 at 11.26.31.png}
+\end{figure}
+\subsection{Computation verklaring}
+De meest interessante hypothese ruimtes zijn groot/oneindig, waardoor een heuristic search essentieel is.
+Learners zullen dus vaak vast geraken in een lokaal minimum
+
+
+\chapter{Rule learning}
+Set van rules van de vorm "if ... then ... ", kunnen \textbf{ordered} zijn (rule i enkel applyen als rules tem i-1 nt)  aka decision list of \textbf{unordered}, decision lists kunnen meer compact zijn, individuele regels zijn moeilijk om te interpreteren:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fotos/Screenshot 2026-10-14 at 22.12.29.png}
+    \caption{Decision list - ordered rule set, de derde regel betekent enkel iets met de 1ste 2 in context}
+\end{figure}
+
+\subsection{Learning rule sets}
+\begin{sidenote}
+    Een beslissingsboom kan altijd omgezet worden naar een set van regels, dit is de eerste manier om een set regels te leren
+\end{sidenote}
+\textbf{Sequential covering}\\
+kunnen we bekijken als "seperate en conquer", een rule "covered" een instance volledig als de instantie zijn condities voldoet.
+De ideale regel:
+-Heeft hoge accuracy
+-Goede coverage
+Het leren van een regel zal typisch top down of bottom-up werken:
+\textbf{Top down}
+\begin{enumerate}
+    \item Maximaal algemene regel beginnen (grote coverage, weinig accuraatheid)
+    \item Add telkens een voorwaarde
+    \item gradueel maximaliseren van accuraatheid zonder coverage op te offeren
+\end{enumerate}
+\textbf{Bottom-up}
+\begin{enumerate}
+    \item maximaal specifieke regel 
+    \item verwijderen van condities
+    \item maximize coverage zonder accuraatheid op te geven
+\end{enumerate}
+Simple algoritme:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-14 at 22.39.07.png}
+    \caption{Een simpel algoritme gebaseerd op een heuristiek om een regel te kiezen}
+\end{figure}
+\section{Wat is een goede heuristiek?}
+\begin{itemize}
+    \item Accuraatheid : $p/(p+n)$ met $p$ = aantal positive cases $n$ = negative covered, \textbf{probleem:} stel regel A heeft 2/3 , regel B 20/30, dan heeft A betere acc maar \begin{itemize}
+        \item A geluk heeft gehad
+        \item B betere coverage
+        \item B heeft meer potentieel
+    \end{itemize}
+    \item \textbf{m-estimate} $m-estimate(m,q) = \frac{p+mq}{p+n+m}$ waarbij m een weight is, q een prior estimate of acc
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{fotos/Screenshot 2026-10-14 at 22.48.36.png}
+        \caption{Als m =0 $\xrightarrow{}$ acc, anders zullen we meer gewicht aan coverage geven}
+    \end{figure}
+\end{itemize}
+\subsection{Example driven top down regel introductie}
+Werkt als een top down, \textbf{maar} we kiezen een nog niet gecovered voorbeeld, onze hypothese space worden regels die dit voorbeeld coveren, waardoor deze veel kleiner wordt. Hangt echter meer af van noise, want wat als het initiele example noisy was.
+\subsection{RIPPER}
+wel gekend regel learning algo, prune elke regel na het leren, adhv een pruning set ("reduced error pruning").
+Leren van regels voor een "klasse" per keer, beginnend met de kleinste. Optimaliseer achteraf
+
+\chapter{Evaluatie metrics}
+Doel : bepalen hoe goed je model is, nodig want : het deployen van een model heeft nodig dat mensen denken dat het helpt, does hoe quantify je dit?
+Enkele nuttige definities
+\begin{itemize}
+	\item  Success - instance class is predicted correctly
+	\item Error - predicted incorrectly
+	\item \textbf{Accuraatheid} = $ \frac{|successes|}{|successes| + |errors|} $
+	\item \textbf{Error}= $ \frac{|errors|}{|successes| + |errors|} $
+\end{itemize}
+We hebben ook wat we confidence intervallen noemen, intuitie : "hoevaak zal ik z zien wanneer de echte value x is?"
+Een confidence interval van $\alpha \%$ bevat met kans $\alpha$ de echte waarde.
+voor grote samples kunnen we ervan uitgaan dat error normaal verdeeld is: CI for error $= E +Z_{\alpha}\sqrt{\frac{E(1-E)}{N}}$ waarbij E de error rate en N de sample size.
+\subsection{Binary classification}
+
+\begin{center}
+	\begin{tabular}{c|c|c}
+		- & \textbf{Predicted +} & \textbf{Predicted $-$} \\
+		\hline
+		\textbf{Actual +} & TP & FN \\
+		\hline
+		\textbf{Actual $-$} & FP & TN \\
+	\end{tabular}
+\end{center}
+Hierbij kunnen we bvb TP zien als het aantal keer we positief predicten en het did ook effectief was. We kunnen hieruit ook natuurlijk de accuraatheid \& error bepalen : Acc = $\frac{TP + TN}{TP + FN + FP + TN}$
+Dit principe kunnen we ook veralgemenen naar mutliclass confusion matricies:
+\begin{center}
+	\begin{tabular}{c|c|c|c|c}
+		- & \textbf{Predicted $Y_1$} & \textbf{Predicted $Y_2$} & $\dots$ & \textbf{Predicted $Y_m$} \\
+		\hline
+		\textbf{Actual $Y_1$} & $n_{11}$ & $n_{12}$ & $\dots$ & $n_{1m}$ \\
+		\hline
+		\textbf{Actual $Y_2$} & $n_{21}$ & $n_{22}$ & $\dots$ & $n_{2m}$ \\
+		\hline
+		$\vdots$ & $\vdots$ & $\vdots$ & $\ddots$ & $\vdots$ \\
+		\hline
+		\textbf{Actual $Y_m$} & $n_{m1}$ & $n_{m2}$ & $\dots$ & $n_{mm}$ \\
+	\end{tabular}
+\end{center}
+\textbf{Problemen met accuraatheid}\\
+Ze heeft last van "skew" $\pi = \frac{|\{x_i | y_i = 1\}|}{N}$ (intuitie : de verhouding van hoe groot een klasse is tov de steekproefgrootte)
+\begin{itemize}
+	\item TPR = $\frac{TP}{TP+FN} $ 
+	\item TNR = $\frac{TN}{TN+FP} $ 
+	\item Hieruit volgt dat accuraatheid het gewogen gemiddelde van deze is: $ TPR(\pi) + TNR(1-\pi)$
+\end{itemize}
+Het feit dat skewheid bestaat zorgt dat we minder vertrouwen kunnen hebben in acc, stel 99\% van de gevallen zijn negatief,dan zal een model dat altijd negatief predict heel accuraat zijn.
+
+\section{Verwerken van kost}
+Stel we hebben misclassificatie kost:
+\begin{itemize}
+	\item $C_{FP}:$ kost v/e false positive
+	\item $C_{FN}:$ kost v/e false negative
+\end{itemize}
+Verwachte kost v/e prediction $C = C_{FN}P(y_{pred}=0 | y=1)\pi + C_{FP}P(y_{pred}=1 | y=0)(1-\pi)$, we kunnen deze waarde benaderen door 
+$P(y_{pred}=0 | y=1)$ te vervangen met FNR en $P(y_{pred}=1 | y=0)$ FPR.
+\textbf{ROC curves:}
+een Receiver operating characteristic curve, dit is een curve, want vaak zullen modellen een "score" outputten, en afhankelijk van waar we de lijn trekken voor de classificatie krijgen we ander gedrag.
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=1\linewidth]{fotos/Screenshot 2026-10-15 at 14.41.44.png}
+	\label{fig:screenshot-2026-10-15-at-14}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-15 at 14.58.23.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-15-at-14}
+\end{figure}
+Elk punt binnen een ROC space is een classifier, de beste classifier hangt af van de operatie omstandigheden (costs, classe verdeling,...).
+Zo kunnen we de convex hull bekijken als de set van beste classifiers onder een bepaalde conditie
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-15 at 14.59.39.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-15-at-14}
+\end{figure}
+We kunnen bij nood altijd interpoleren (of gewichten hangen aan)  vershillende modellen om deze punten te bereiken.
+\subsection{ROC en class skew}
+ROC kan misleidend zijn als \# pos voorbeelden $<<$ \# neg vb.
+Waarom? ROC kijkt naar quotienten, niet naar totalen, bij veel neg voorbeelden, lage FPR kunnen nog steeds veel FP beteken. Denk aan de wet van Bayes.
+
+
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-15 at 15.07.12.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-15-at-15}
+\end{figure}
+\textbf{Oplossing}: precision en recall
+\subsection{Precision-recall curves}
+Nuttig als we veeeel negatieven hebben en we enkel caren voor de positieve klasse.
+\begin{itemize}
+\item Recall = $\frac{TP}{TP+FN}$
+\item Precisie = $\frac{TP}{TP+FP}$
+\end{itemize}
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-15 at 15.20.19.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-15-at-15}
+\end{figure}
+Een verklaring:
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-15 at 15.21.43.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-15-at-15}
+\end{figure}
+
+
+
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-15 at 15.23.59.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-15-at-15}
+\end{figure}
+
+\section{Calibratie}
+Een classifier is \textbf{goed gekalibreerd} als zijn scores echte kansen zijn: van alle voorbeelden met score 0.8 is ook effectief $\pm 80\%$ positief. Veel classifiers zijn \textbf{niet} goed gekalibreerd.
+\begin{itemize}
+	\item \textbf{Oplossing:} de scores achteraf post-processen om ze te kalibreren, bvb met \textbf{isotonic regression} of \textbf{beta calibratie}.
+	\item De \textbf{Brier score} meet calibratie (lager = beter):
+	$$\text{Brier Score} = \frac{1}{N}\sum_{i=1}^{N}\sum_{j=1}^{C}(y_{i,j} - p_{i,j})^2$$
+	met $N$ het aantal voorbeelden, $C$ het aantal klassen, $y_{i,j} = 1$ als voorbeeld $i$ tot klasse $j$ behoort (anders 0) en $p_{i,j}$ de voorspelde kans daarop.
+\end{itemize}
+
+\section{Evalueren van real-valued outputs}
+Bij regressie voorspelt het model een getal $f(x_i)$ i.p.v. een klasse, dus vergelijken we rechtstreeks met de echte waarde $y_i$:
+\begin{itemize}
+	\item \textbf{Root-mean square error (RMSE)} $= \sqrt{\frac{1}{N}\sum_{i=1}^{N}(f(x_i) - y_i)^2}$
+	\item \textbf{Mean absolute error (MAE)} $= \frac{1}{N}\sum_{i=1}^{N}|f(x_i) - y_i|$
+	\item \textbf{Relative error} $= \frac{\sum_{i=1}^{N}(f(x_i) - y_i)^2}{\sum_{i=1}^{N}(\bar{y} - y_i)^2}$, met $\bar{y}$ het gemiddelde van de $y_i$
+	\begin{itemize}
+		\item 1 = niet beter dan ``altijd het gemiddelde voorspellen''
+		\item 0 = perfecte predictie
+	\end{itemize}
+\end{itemize}
+\chapter{Learning theory}
+\section{Leerbaarheid en inductieve basis}
+\textbf{Elke } leer methode maakt assumpties over de data, deze set noemen we de \textbf{inductieve basis}, het leren zonder inductieve basis is onmogelijk.
+\begin{example}[Lineare regeressie]
+	Het model $Y = a + b_1X_1 + \dots + b_mX_m$, meestal zullen we least squares method gebruiken. Wat betekenen de $b_i$ coefficienten?
+	$b_i$ verteld ons hoeveel $Y$ increases als $X_i$ increases by 1 en al de rest hetzelfde blijft.
+	Maar het is niet zeker dat omdat we dit observeren, dat als we dit forceren dat dit ook het geval is. Bijvoorbeeld, we willen te temp ($Y$) predicten, kijken naar kleren is een goed voorbeeld, maar als we ons lichter gaan kleden, gaat het weer niet beter zijn.\\
+	\textbf{Assumpties}
+	\begin{itemize}
+		\item effect op variable is constant
+		\item effecten op verschillende variabele is cumulatief
+	\end{itemize}
+\end{example}
+\begin{example}[Decision tree]
+Na het splitsen op $X_i$ elke branch is volledig onafhankelijk developed. Het kan een positief effect hebben op $Y$ in een branch, negatief in een andere, niet uniform dus. Het nadeel is paranoia:
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-16 at 17.59.59.png}
+	\caption[lol]{}
+	\label{fig:screenshot-2026-10-16-at-17}
+\end{figure}
+\end{example}
+Welke methode het beste is hangt dus grotendeels af van het probleem.
+Er zijn veel methodes, allemaal met verschillende biases. Impliciete assumpties over welke properties het echte model heeft.
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-16 at 18.06.08.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-16-at-18}
+\end{figure}
+\subsection{Hoe bias verliezen?}
+Dit is niet mogelijk. Er zijn bewijzen dat voor elk probleem waar methode A beter werkt, er een probleem is waar B beter werkt.
+Een simpel argument is het volgende, als we enkel naar hypotheses consistent met de trainingsdata kijken, zal er altijd een hypothese zijn die T antwoord en een andere de F antwoord voor een nieuw voorbeeld..
+\subsection{Bias}
+We kunnen bias dus zien als een vorm van preference of selectie-bias.
+\textbf{Selection bias} : niet elke hypothese is in de hypothese space:
+\textbf{preference} : sommige hypotheses worden sneller gekozen als andere.
+We zullen focues op selectie bias.
+\section{Leren van formele talen en automaten}
+\textbf{Beslissings problemen} kunnen we modelleren adhv formele talen, kijken of een string s behoort tot taal L. De \textbf{Chomsky hierarchy} van talen biedt een categorisatie van probleem klassen en hun moeilijkheid.
+\begin{enumerate}
+	\item Reguliere automaten : reguliere expressies, lid zijn bepaald worden in eindige state automaten.
+	\item Context-vrije automaten 
+	\item context sensitive languages
+	\item recursivly enumerable languages : alle talen die door een TM kunnen herkend worden.
+\end{enumerate}
+\subsection{Leren van automata}
+Gegeven een set van string die (mogelijks) tot L behoren, hoe construeren we een machine die L bepaald?
+\textbf{Identificeren in de limiet} stel we willen een taal T leren over een alfabet $\Sigma$, we kunnen met een best guess L starten, en L updaten wanneer een voorbeeld inconsistent is.
+\begin{definition}{Identifiable in the limit}
+Een klasse talen $\mathcal{T}$ is identificeerbaar in de limiet als voor elke taal T een learner L bestaat zodat deze na een eindig aantal stappen gelijk is aan T.
+\end{definition}
+Het blijkt dat met enkel positieve voorbeelden dit heel moeilijk is, met ook negatieve zo goed als alle klassen zijn identifiable in de limiet.
+\subsection{Voorbeeld learner : RPNI}
+Werken met de typische definitie van een EA
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-16 at 18.48.18.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-16-at-18}
+\end{figure}
+\begin{algorithm}
+	\caption{RPNI (red-blue merging)}
+	\begin{algorithmic}[1]
+		\Require alphabet $\Sigma$, finite sets $S^+, S^- \subseteq \Sigma^*$
+		\Ensure automaton $A$
+		\State $A \gets \mathrm{PTA}(S^+)$
+		\State $\mathit{Red} \gets \{q_0\}$
+		\State $\mathit{Blue} \gets \{\delta(q_0, \sigma) \mid \sigma \in \Sigma\}$
+		\While{$\mathit{Blue} \neq \emptyset$}
+		\State choose $q$ from $\mathit{Blue}$
+		\If{$\exists\, q' \in \mathit{Red}$ such that $\mathrm{merge}(A, q, q')$ rejects all $s \in S^-$}
+		\State $A \gets \mathrm{merge}(A, q, q')$
+		\Else
+		\State $\mathit{Red} \gets \mathit{Red} \cup \{q\}$
+		\EndIf
+		\State $\mathit{Blue} \gets \{\delta(q, \sigma) \mid q \in \mathit{Red}, \sigma \in \Sigma\} \setminus \mathit{Red}$
+		\EndWhile
+		\State \Return $A$
+	\end{algorithmic}
+\end{algorithm}
+\todo{voorbeeld uitwerken op papier}
+\section{Meten van expressiefheid van een hypothese ruimte}
+Herinner dat de hypothese space $\mathcal{H}$ de set van alle modellen die gereturned kunnen worden. Stel nu we hebben een dataset $D$, kan er dan een model f gevonden worden dat alle data perfect fit? Hoe groot moet D worden zodat dit niet meer het geval is?
+\begin{example}[Polynomial regressie]
+	Stel we hebben vorm $y=ax+b$ vanaf 3 punten zijn er situaties waar deze niet perfect zal fitten. Algemeen kunnen we dit zeggen voor n-de graads functie we exact n+1 punten kunnen fitten.
+\end{example}
+\subsection{capaciteit voor binary classificatie}
+\begin{definition}{Shattering}
+	Een set $S$ van $n$ punten is \textbf{shattered} door een hypothese space als voor elke mogelijke labelling $l: S\rightarrow {0,1}$ van deze punten, er een hypothese $f\in \mathcal{H}$ bestaat zodat alle data perfect fit in S.
+\end{definition}
+
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-16 at 19.26.31.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-16-at-19}
+\end{figure}
+\end{example}
+\begin{definition}{VC-dimensie}
+De VC-dimensie (Vapnik-Chervonenkis ) van $\mathcal{H}$ die functies $\mathcal{X}\rightarrow{0,1}$ bevat is de grootste subset van $\mathcal{X}$ die shattered is door $\mathcal{H}$, of oneindig als subsets bestaan voor elke grote.
+\end{definition}
+\begin{example}
+	VC-dimensie van lineaire seperators in 2D is 3, er bestaat geen set van 4 punten die shattered is door deze hypothese ruimte
+	
+\end{example}
+\textbf{Een upperbound voor VC dimensie:} voor een set van grootte n om shattered te zijn door $\mathcal{H}$, voor elke labelling een hypothese, dus $|\mathcal{H}| \geq 2^n$ of  $|\mathcal{H}| \geq 2^{VC(\mathcal{H})}$.
+	
+\section{PAC-learning}
+\subsection{Complexity van een concept leren}
+Stel we hebben een instance space $\mathcal{X}$ en zoeken een target functie $c : \mathcal{X} \rightarrow {0,1}$ een hypothese ruimte en trainings voorbeelden D, zoeken een functie  $f$ in $\mathcal{H}$ zodat deze fit voor alle $x\in D$ maar ook in $\mathcal{X}$.
+\textbf{PAC learning} (probably approx correct), stel dat we ervan uitgaan alle vb i.i.d. dan kunnen we \textbf{nooit} garanderen dat de juiste hypothese geleerd wordt. We willen dus met een kans $\geq 1-\delta$ een hypothese met acc $\geq 1 - \epsilon$
+Formeel:
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-16 at 21.27.11.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-16-at-21}
+\end{figure}
+got lazy dit is pretty cool:
+
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-16 at 21.29.36.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-16-at-21}
+\end{figure}
+Onder normale condities is $\mathcal{H}$ PAC leerbaar $\iff VC(\mathcal{H})$ eindig is. 
+
+
+\chapter{Optimization}
+\section{Prediction als optimalisatie}
+Gegeven data $D = \{(x_1,y_1),\dots,(x_n,y_n)\}$
+Leer een functie $F : x \rightarrow y $, de gebruiker zal dan kiezen:
+\begin{itemize}
+\item Model klasse : $F(x|w) = w_0 + w_1x_1+\dots+w_dx_d$
+\item Doel functie : $J(y_i, F(x_i|w)) = (y_i - (F(x_i | w)))^2$
+\end{itemize}
+Zoeken dan verzameling w's zodat $ \underset{w}{argmin}\Sigma^n_i J(y_i , F(x_i|w))$.
+Erg belangrijk voor deep learning, en applicable voor veel andere problemen
+
+\begin{example}{Naive bayes}
+Gegeven de data D , leer $P(X_J|Y)$ en $P(Y)$ (uit data af te lezen).
+Maximaliseer dan $\underset{\theta}{argmax}\Sigma^n_i logP(x_i,y_i)$ (de log-likelihood).
+\end{example}
+\begin{example}{Simpele lineaire regressie}
+Zoeken $w_1, w_2$ voor $F(x) = w_0 + w_1X_1$ we zullen dit bereiken door
+\begin{equation}
+	\operatorname*{argmin}_{w} \sum_{i=1}^{n} \bigl(y_i - F(x_i)\bigr)^2
+	\label{eq:least-squares}
+\end{equation}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-19 at 10.22.56"}
+		\caption{}
+		\label{fig:screenshot-2026-10-19-at-10}
+	\end{figure}
+\end{example}
+\begin{example}
+Hier zal $F(x) = w_1X_1+\dots+w_dX_d$, analog data D, willen opnieuw w's leren zodat \cref{eq:least-squares} minimaal is. We kunne dit ook in een matrix noteren :
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-19 at 10.30.32"}
+		\caption{}
+		\label{fig:screenshot-2026-10-19-at-10}
+	\end{figure}
+
+\end{example}
+\section{Convex optimization}
+Een klasse van aanpakken om problem van vorm:\\
+Gegeven : functie f , variabele w, constraint (optioneel).
+Doel : vind w zodat f minimaal is EN constraints oke zijn. Belangrijk hier is dat f convex is.
+herhaling:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-19 at 13.17.23"}
+	\caption{}
+	\label{fig:screenshot-2026-10-19-at-13}
+\end{figure}
+Het nuttige aan convex zijn is dat : (1) als $x^*$ een lokale minima is , dan ook globaal (2) $\frac{d}{dx}f(x) = 0 \iff$ x globaal minimum. Verder zijn convexe optimalisatie problem efficienter op te lossen.
+\subsection{Optimalisatie algoritme stijl}
+Intuitie: hebben een initiele gok $w_0$, update $w_{t+1} \leftarrow w_t + \delta$ die ons elke keer dichter brengt bij de beste oplossing.
+Nu stelt de vraag zich hoe we best $\delta$ vinden. 
+Een idee is de Taylor expansie van de doel functie te gebruiken. 
+\begin{example}{ gradiant descent:}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-19 at 13.27.25"}
+		\caption{}
+		\label{fig:screenshot-2026-10-19-at-13}
+	\end{figure}
+	We kunnen ook Gradient descent doen voor lineaire regressie: een w zoeken zodat:
+	$l(w) = 0.5\Sigma^n_i (y_i-F(x_i))^2$
+	Waarbij we initiele gokken doen voor de weights en dan :
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-21 at 15.53.09"}
+		\caption{}
+		\label{fig:screenshot-2026-10-21-at-15}
+	\end{figure}
+	Dit is echter heel traag, we moeten elke keer over alle voorbeelden lopen. Dus is een beter alternatief : stochatisc gradient descent hier berekenen we gradient door maar met 1 van alle voorbeelden te vergelijken, dit leidt tot veel noise, dus is :
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 11.22.04"}
+		\caption{}
+		\label{fig:screenshot-2026-10-22-at-11}
+	\end{figure}
+	Beter, vergelijken met een subset van alle voorbeelden.
+	Voordelen zijn dus : minder noise als stel vgl met 1 voorbeeld
+\end{example}
+Andere methodes zijn bevoorbeeld Newton-Raphson.
+
+\subsection{Classificatie problemen}
+Het zoeken van een lineaire seperator die 0/1 loss minimaliseerd:   zodat w weight vector b is de bias geven een score aan elk punt :$ wx_i+ b$ 
+$ \underset{w,b}{argmin} \Sigma^n _i \mathbb{I}[y_i(x_iw +b) < 0] $ deze soms is niet meer als het aantal elementen dat fout staat tellen.  Dit probleem zit echter in NP-hard.
+Het probleem zit hem in dat we niet weten naar waar we moeten springen met elke impact:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 11.35.48"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-11}
+\end{figure}
+
+
+\section{Geavanceerdere technieken}
+Welke learning rate bij Gradient Descent?
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 11.40.56"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-11}
+\end{figure}
+\textbf{Oplossingen}
+\begin{itemize}
+\item : momentum : versnellen van gradients
+\item adaptive parameter leren afhankelijk van vorige updates
+\item 2 vorige combineren
+\end{itemize}
+Er zijn echter nog problemen:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 11.43.08"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-11}
+\end{figure}
+De functie stijlheid hangt af van de dimensie
+\subsection{Momentum}
+Intuitie : het gemiddelde nemen van de gradienten kan helpen: grotere stappen voor de traag convergerende (w1), maar ook out cancelle van oscillaties, verkleinen stap grootte.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 11.51.22"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-11}
+\end{figure}
+Algoritme:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 11.53.14"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-11}
+\end{figure}
+We adden dus een $\beta v^(t)_j$ term die gaat kijken naar de versnelling in de richting in de vorige iteratie. "Beeld je een bal die rolt van een helling af in." Het momentum wordt ook bekeken als de average\\ 
+Notes : als $\beta$ groot is zullen we de target overshooten door momentum, nog steeds sneller dan grad desc, kleinere zorgt voor meer grad descent achtig gedrag. Vaak zullen we $\beta \in [0.5, 0.99]$ nemen.
+\subsection{Adagrad}
+Individuele learning rate voor elke dimensie, houdt een running avg van squared gradiant magnitude.
+Voordeel: kleine rate voor features met grote gradiants
+Grote learning rate voor eig met kleine gradients.
+$\epsilon$ is een vector van kleine getallen om delen door nul te voorkomen.
+Algoritme:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.05.35"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+Dus de term in de noemer is de influence van AdaGrad, deze hangt dus af van de dimensie.
+\subsection{Adam}
+We updaten hier
+\begin{itemize}
+	\item Gradient 
+	\item Squared gradiant
+	\item hyperparameters
+\end{itemize}
+Aan de hand van exponential moving average, we houden een deel bij van recente waarden (geleidelijk vergeten). $ m \leftarrow \beta m + (1+\beta)x$
+Algoritme:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.09.02"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+\section{Regularization}
+Probleem:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.17.08"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+De blauwe lijn is duidelijk een betere benadering, maar geel krijgt een lagere error score.
+\textbf{Oplossing} : penalty op de grootte van de weights. Dit zorgt bijgevolg ook voor simpelere modellen.
+\subsection{Ridge regression voor lineaire regressie}
+Normaal : least squares - unconstrained: 
+\begin{equation}
+	\underset{w}{argmin} \Sigma^n_i L(y_i, f(x_i|w)) \label{least-squares}
+\end{equation}
+
+
+ loss functie L.\\
+Ridge of L2 regressie : constrained : \cref{least-squares} maar met voorwaarde dat $||w||_2^2 < C,||w||_2^2 = \Sigma^d_{j=1}w^2_j $, ZONDER 0 (bias).
+Of:
+\begin{equation}
+	\underset{w}{argmin} \Sigma^n_i L(y_i, f(x_i|w)) + 0.5*\lambda \||w||_2^2 \label{least-squares-constrained}
+\end{equation}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.35.42"}
+	\caption{Voorwaarden}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+\subsection{LASSO - L1 regularisatie}
+\begin{equation}
+	\underset{w}{argmin} \Sigma^n_i L(y_i, f(x_i|w)) + 0.5*\lambda \||w||_1 \label{least-squares-constrained}
+\end{equation}
+$\lambda$ is een tradeoff tussen accuraatheid en complexiteit. Lasso zorgt voor veel $w_j = 0$. Dit is goed voor interpreteerbaarheid en snelheid van computatie.
+Vergelijking van beide
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.38.30"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+Je kan hier visueel zien dat de kans dat we een nul waarde krijgen voor L1 groter is, hoekpunt raken.
+
+Probleem:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.41.09"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+We nemen een stap, maar verlaten hierdoor de toegelaten zone.
+
+Nog een probleem : $||w||_1$ is niet differentieerbaar op 0, standaard gradient descent is niet mogelijk. 
+\textbf{Oplossing} : $f(x) = g(x) + h(x)$ waarbij $g(x)$ convex en diff is en h(x) convex mar niet diff.
+\begin{definition}{Subgradient set}
+$\partial f(x) = \{ g |f(y) > f(x) + g^T(y-x) \forall y\}$, te begrijpen als alle hyperplanes die onder de hele functie liggen:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.52.39"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+\end{definition}
+\subsection{Iteratief Soft Tresholding (ISTA)}
+Decomposeer:
+$f(x) = g(x) + h(x), g(w) = \Sigma^n_i(y_i - xw^T)^2, h(w) = \lambda||w||_1$
+Poseer $g(w) : w^{t+1} = \underset{x}{argmin} 0.5*\mu^{-1} || x - (w^t - \mu\nabla g(w^t))||_2^2$
+Dit geeft ons: $w^{t+1} = \underset{x}{argmin}0.5*\mu^{-1} ||x-z||_2^2 + \lambda ||x||_1$ z is een deel van g(w):
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 12.59.31"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-12}
+\end{figure}
+\subsection{Faster : coordinate descent}
+Idee : minimum zoeken op 1 coordinaat, pas gewichten aan voor 1 feature per keer:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 13.01.40"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-13}
+\end{figure}
+
+Ngl hier is nog wat uitleg ma holy what a bore
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 13.08.13"}
+	\caption{slide komt van video niet meer in slides officieel}
+	\label{fig:screenshot-2026-10-22-at-13}
+\end{figure}
+
+
+\chapter{Support vector machines}
+\section{Convex optimization onder voorwaarden}
+Minimizing onder een voorwaarde (max is analoog met $-f$).
+Basics : minima waar afgeleide 0 is. Of als ze op de grens zijn.
+Of in andere woorden
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 13.49.37"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-13}
+\end{figure}
+Grens punten zijn minima als ze dalen in de richting waar je niet naartoe kan, afgeleide f en g hebben zelfde teken.
+Willen $f : \mathbb{R}^n \rightarrow \mathbb R$ minimaliseren
+\subsection{Lagrange mutlipliers}
+Optimaliseren $f(x)$ onder voorwaarde $g(x) = 0$
+Zoeken van stationaire punten van $L(x,\lambda) = f(x) - \lambda g(x)$ als het afleide hiervan naar x gelijk is aan 0 volgt dat : $\nabla_xf(x) = \lambda\nabla_xg(x)$. als afgeleide naar $\lambda$ 0 is ligt x op de curve van g.
+\begin{figure}[H]
+	\centering
+	\safegraphics[width=0.7\linewidth]{fotos/Screenshot 2026-10-22 at 13.58.42.png}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-13}
+\end{figure}
+Willen dus f minimaliseren binnen de gearceerde zone.
+Algemeen: Stel we hebben $f$ min $g_i(x) \geq 0$ en $h_i(x)  =0$.
+Bekijk : $L(x,\lambda,\nu) = f(x) - \Sigma_i \lambda_ig_i(x) - \nu_ih_i(x) $
+Lokale minima characterized door:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 14.04.04"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-14}
+\end{figure}
+\textbf{Karush-Kuhn-Tucker} condities
+\section{Convexe optimalisatie, dualiteit}
+Convex : lokaal minima => globaal minima
+Het idee is : als we de $L$ van daarnet nemen kunnen we $\tilde{f}(\lambda, \nu) = \underset{x}{inf}L(x,\lambda,\nu)$ als de duale bekijken, als f(x) convex is $\tilde{f}$ dan : \textbf{min f(x) = max $\tilde{f}$}
+Hier zien we dan een voorbeeld en een bewijs van.
+\section{Support vector machines}
+Lineaire seperators:
+Stel willen 2 clouds seperaten, veel verschillende "perfecte" lijnen.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 14.43.19"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-14}
+\end{figure}
+Welke kiezen we?
+\subsection{Max margin verdelers}
+Zoeken lineaire verdeler (hyperplane) die met zoveel mogelijk marge werkte.
+\begin{definition}{Margin}
+Afstand van het dichtstbijzijnde punt.
+\end{definition}
+Deze oplossing is uniek en afhankelijk van een paar punten (\textbf{support vectors}).
+Het zoeken van deze oplossing kunnen we formuleren als een convex maximalisatie probleem.
+\begin{example}
+	Als de punten van vorm $(x_i,y_i), y \in \{-1,1\}$. Perfect als $wx_i + b> 0$ voor alle $y=1$. Maximale margin is door $||w||$ onder voorwaarden van $y_i(wx_i +b) \geq 1$ Dit is er maar 1.
+	De punten dichtst bij de verdelers zijn onze support vectors
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 14.52.51"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-14}
+\end{figure}
+\end{example}
+\begin{itemize}
+	\item Een lineaire SVM leren is het minimalisatieprobleem
+	\[
+	\min_{\mathbf{w},b} \; \tfrac{1}{2}\|\mathbf{w}\|^2
+	\quad \text{onder} \quad
+	y_i(\mathbf{w}\cdot\mathbf{x}_i + b) \geq 1, \quad i = 1,\dots,N.
+	\]
+	\item Het probleem is convex: $\|\mathbf{w}\|^2 = w_1^2 + \dots + w_n^2$ is convex
+	en het toegelaten gebied $\{\mathbf{w} \mid y_i(\mathbf{w}\cdot\mathbf{x}_i + b) \geq 1\}$
+	is een convexe veelvlak.
+	\item De oplossing $(\mathbf{w}, b)$ is uniek.
+	\item Elke beperking (dus elke $\mathbf{x}_i$) krijgt een multiplicator $\lambda_i$;
+	de $\mathbf{x}_i$ met $\lambda_i \neq 0$ zijn de \emph{support vectors}.
+\end{itemize}
+Herschrijf : $g_i(w,b) \geq 0: y_i(wx_i +b) \geq 1 \iff y_i(wx_i +b) -1 \geq 0$
+Dit komt dus neer op 1 constraint per datapunt.
+Verder moet de oplossing ook voldoen aan de KKT condities, waaronder:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-22 at 16.11.48"}
+	\caption{}
+	\label{fig:screenshot-2026-10-22-at-16}
+\end{figure}
+Hieruit kunnen we dus b bepalen, dit kan vanuit elke support vector:
+$wx_i+b = 1$ dus $b = 1-wx_i$. Voor numerieke stabiliteit kunnen we dit voor alle support vectors doen en het gemiddelde nemen.
+$b = \frac{\Sigma_x  (y_i - wx_i)}{|SV|}$
+we zien dus dat :
+\begin{equation}
+	w = \Sigma_i = \lambda_iy_ix_i \quad b = 1- \frac{\Sigma_{x_i}wx_i}{|SV|}
+\end{equation}
+Waarbij SV de set van support vectors is.
+We moeten deze waarden enkel bereken voor support vectors, voor de andere is $\lambda = 0$.
+\subsection{Het oplossen van het optimalisatie probleem}
+We kunnen ook enkel $\lambda$ zoeken in de duale ruimte van het probleem:
+Dit ga ik echt niet over typpen:
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-23 at 14.55.40"}
+	\caption{}
+	\label{fig:screenshot-2026-10-23-at-14}
+\end{figure}
+Deze laatste vergelijking maximaliseren is vaak het probleem dat we zullen oplossen onder voorwaarde dat$\Sigma_i\lambda_iy_i = 0 \quad \lambda_i \geq 0$.  Hier zijn verschillende redenen voor:\\
+\textbf{Wat als er geen oplossingen zijn?} - heiruit volgt dat de admission regio leeg is! We zullen slack variabele introduceren, minimaliseer $||w||^2/2 C(\Sigma_i \xi_i)$, dit zal toelaten enkele punten aan de foute kant te staan. C is hier een kost ervoor.
+Het duale echter blijft heel gelijkaardig:
+\begin{align*}
+	\max_{\boldsymbol{\lambda}} \quad & \sum_i \lambda_i - \frac{1}{2} \sum_i \sum_j \lambda_i \lambda_j y_i y_j \, \mathbf{x}_i \cdot \mathbf{x}_j \\
+	\text{subject to} \quad & \sum_i \lambda_i y_i = 0 \quad \text{and} \quad \forall i : 0 \leq \lambda_i \leq C
+\end{align*}
+We kunnen Support vector regressie doen, 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\linewidth]{"fotos/Screenshot 2026-10-23 at 15.02.00"}
+	\caption{}
+	\label{fig:screenshot-2026-10-23-at-15}
+\end{figure}
+We laten een fout van $\epsilon$ toe.
+\section{Non-lineaire support vector machines en de "kernel"-truc}
+Hoe leren we non-lineaire SVMs?
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\linewidth]{"fotos/Screenshot 2026-10-23 at 15.03.47"}
+	\caption{}
+	\label{fig:screenshot-2026-10-23-at-15}
+\end{figure}
+We kunnen een suitable transformatie $\Phi$ toepassen en trainen op $\Phi(x)$.
+En willen dan $
+\sum_i \lambda_i - \frac{1}{2} \sum_i \sum_j \lambda_i \lambda_j y_i y_j \, \Phi(\mathbf{x}_i) \cdot \Phi(\mathbf{x}_j)$
+maxlimaliseren. met de zelfde voorwaarden.
+We kunnen opmerlen dat $\Phi$ enkel voorkomt als dot product, dus kunnen we $K(x,x') = \Phi(x)\Phi(x')$ definieren. K noemen we dan een kernel functie.
+\begin{align*}
+	\text{maximize} \quad & \sum_i \lambda_i - \frac{1}{2} \sum_i \sum_j \lambda_i \lambda_j y_i y_j \, K(\mathbf{x}_i, \mathbf{x}_j)
+	\quad \text{with} \quad \sum_i \lambda_i y_i = 0 \ \text{and} \ \forall i : \lambda_i \geq 0 \\
+	\text{predict using} \quad & f(\mathbf{x}) = \operatorname{sgn}\Big( \sum_{\mathbf{x}_i \in SV} \lambda_i y_i \, K(\mathbf{x}_i, \mathbf{x}) + b \Big)
+\end{align*}
+
+\textbf{Valid kernels:} $\Phi$ moet natuurlijk bestaan. Mercers theorem zegt dat K symmetrisch en positive semi-definite moet zijn.
+
+\begin{example}
+Mappen vna $(x,y) \rightarrow x, y, xy, x^2, y^2$, leren van hyperplane $(a,b,c,d,e)\cdot(x,y,xy,x^2,y^2) + f = 0$
+\end{example}
+
+Het kiezen van de kernel heeft heel grootte impact op VC en error. (lees de slides vanaf hier eens betwijfel dat ze hier iets over vragen.)
+
+
+
+\chapter{Neural networks, computational graphs, deep learning}
+\textbf{BELANGRIJK : 2 LESSEN DEZE}	
+\section{Introductie}
+\begin{definition}{Artificial neural networks}
+We modelleren het netwerk als een directed graph met nodes die eenderzijds inputs zijn of "neuronen". Elke edge heeft een weight w en elke neuron een activatie functie $A_1$. Gegeven de values voor zijn inputs elke neuron voert zijn activatiefunctie uit op een gewogen gemiddelde van zijn parent nodes $v_j = A(\Sigma_i w_{ij}v_i)$
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 09.58.28"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-09}
+\end{figure}
+
+\end{definition}
+
+\begin{example}{Rosenblatt perceptron}
+Deze neuron output 1 als de weighted sum groter is als een treshold, anders -1.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 10.00.55"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-10}
+\end{figure}
+We zouden kunnen zeggen dat de treshold t ook een parameter is , we zouden t ook kunnen modelleren door een extra parent toe te voegen met constante output, dit gewicht noemen we ook wel de bias. Dus kunnen we deze treshhold droppen als parameter.
+\end{example}
+\begin{example}{Perceptron in 2D-space}
+Input : punten in $\mathbb{R}^2$, een perceptron is een functie van de vorm "als ax+by > c dan 1" 
+	
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 10.12.58"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-10}
+\end{figure}
+\end{example}
+In het meer algemeen kan je zeggen dat bij een k-dim inpput space een perceptron een lineaire classifier representeerd : een hyperplane dat 1 en -1 seperate. Bijgevolg: als een klasse niet lineair seperable is, kan een perceptor geen correcte seperator zijn
+\subsection{Multi-layer perceptrons (MLP)}
+Door het verbinden van het verbinden van meerdere neuronen, bekrijgen we meer complexe modellen, als ze zich in "lagen" bevinden noemen we dit multi-layer perceptrons, waarbij alle lagen buiten de output "hidden" worden genoemd. Merk op dat deze niet meer restricted zijn tot lineaire seperators:
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\linewidth]{"fotos/Screenshot 2026-10-30 at 10.21.20"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-10}
+\end{figure}
+\end{example}
+\subsection{Boolean functions}
+\textbf{Theorem}: Elke booleanse functie kan gerepresenteerd worden door 2-layer ANN. 
+\textbf{Bewijs}: Idee is dat elke bool functie in DNF kan geschreven worden, en dan kunnen we dit opsplitsen in 2 lagen: or vanboven, en en beneden:
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 10.27.07"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-10}
+\end{figure}
+\end{example}
+\begin{definition}{Sigmoid treshold functions}
+Vaak zullen we de "crisp" treshold vervangen door een \textbf{sigmoid} functie, (zelfde vorm, smooth transitie):
+Hierdoor zijn de MLPs sneller te trainen, ook op te merken is dat de range $[0,1]$ wordt.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 10.30.13"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-10}
+\end{figure}
+
+\end{definition}
+Hierna zijn er nog wat korte feits:
+\begin{itemize}
+\item Layered networks zijn mappings tussen representaties , output van ene is input voor de volgende, vaak fully connected
+\item Stel willen $f(x)=x$ representeren in een netwerk, dan zullen de hidden layers vaak met minder zijn als de input, deze doen dan aan "auto-compressie"
+\item We kunnen de gewichten w bekijken als volgt : output op input $x : x\cdot w$ en is dus maximaal als $x=w$ , w is de input die de neuron maximaal activeerd.
+\item Functies in output : sigmoid / lineair, bij hidden layers : sigmoid en ReLU
+\end{itemize}
+
+\section{Training ANN's}
+\subsection{Optimaliseren van een kost functie, gradient descent}
+Definieer kost $C(\theta)$ met model parameter $\theta$, optimaliseren doen we vaak met een soort variant van gradient descent, kleine aanpassing in omgekeerde ricthing van $\nabla_\theta C(\theta)$.
+Definities:
+\begin{itemize}
+\item Loss functie : $l(\tilde{y}, y)$ die expressed hoe goed de gok $\tilde{y}$ de effectieve waarde matched
+\item Risk : van een model f, populatie $\mathcal{D}$, verwachte waarde van l : $R_\mathcal{D}(f)= \mathbb{E}_{(x,y)\in D}[l(f(x),y)]$
+\item Empirische risk is de average loss op de dataset, dit  optimaliseren zal vaak tot overfitting leiden.
+\end{itemize}
+
+Laat nu w de vector zijn met alle parameters van het ANN. Bereken $\nabla_w C(w)$, we kunnen bijvoorbeeld $C = \frac{1}{|D|}\Sigma_{(x,y)\in D} (l(f(x),y))$, als we dit herschrijven zodat de afhankelijkheid van w duidelijk wordty:
+$C(w) = \frac{1}{|D|}\Sigma_{(x,y)\in D} (l(f(x;w),y))$ dan $\nabla_w C(w) = \frac{1}{|D|}\Sigma_{(x,y)\in D} (\nabla_w l(f(x;w),y))$.\\
+\textbf{Partiele afgeleiden}: $\frac{\partial f(\boldsymbol{x}; \boldsymbol{w})}{\partial w_i}$ verteld ons hoeveel $f(x;w)$ verandert asl we $w_i$ minimaal veranderen. 
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 10.59.14"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-10}
+\end{figure}
+\end{example}
+We willen dit voor alle $w_i$ doen, en voor een groot netwerk heeft dit een grote kost, en zal er veel redundantie zijn.
+Zo zal bij $\frac{\partial \tilde{y}}{\partial w_i} = \frac{\partial \tilde{y}}{\partial h}  \frac{\partial h }{\partial w_i}$ het deel : $ \frac{\partial \tilde{y}}{\partial h} $ altijd hetzelfde zijn. Simpelste manier om te voorkomen is om dit backwards te doen, en het resultaat behouden in elke node. \textbf{Backpropagation}, voor elke input : (1) compute value van elke node (2) de partiele afgeleide van de kost van elke node.\\
+\textbf{Stochastich gradient descent}: Als we dit process op de hele dataset willen doen, zal het heel lang nemen, vaak een subset
+
+\section{Computationele grafen}
+\begin{definition}{Computationele graaf}
+Dit is een \textbf{DAG} (directed acyclische graaf) die een mathematische expressie representeerd, elke niet-initiele node is labeled door een functie, wiens input de parent nodes zijn. Een \textbf{state} van een comp gr is een assignment van values naar nodes. Zodat de functie.. (denk na).
+\end{definition}
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 11.21.09"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-11}
+\end{figure}
+Belangrijk om op te merken is dat dit niet altijd over getallen moet praten, maar ook bvb tensoren kan.
+\end{example}
+Zo kunnen we de peceptron van eerder ook bekijken als een computationele graaf op $\mathbb{R}$ maar ook op $\mathbb{R}^n$, en de weight kunnen deel zijn van de functie maar ook als variabele bekeken worden. We kunnen verder ook meerdere perceptors die aan dezelfde input verbonden zijn noteren als een weight matrix $W$ zodat $W[i] = w_i^T$
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 11.27.56"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-11}
+\end{figure}
+In dit formaat zijn mutli-layer perceptors heel simpel te representeren, elke laag wordt 1 node. 
+\section{Fitten van computationele grafen op data}
+Bekijk de comp graf die $f(x;\theta)$ met parameters $\theta$ representeerd. Hoe zoeken we een theta zodat deze kost minimaal is? Kan zoals voordien op de training-set : $\frac{1}{|T|}\Sigma_{(x,y)\in T}l(f(x;\theta),y)$. Voor multivariate functies : $ y = f(x)$ met $x \in \mathbb{R}^n, y\in \mathbb{R}^m$, geeft het concept van afgeleiden ons de Jabobian matrix (again...).
+Dit deel hier is echt zo disgusting veel matrix notatie dus ik ga gwn nuttige delen van de slides plakken:
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 11.35.16"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-11}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 11.53.14"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-11}
+\end{figure}
+
+\textbf{Backpropagation}
+2-layer perceptron, input x , output y, intermediate nodes : u,v,w, bereken de gradient van y op alle parameters, voor een gegevn x en current $W_i$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 12.07.13"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-12}
+\end{figure}
+Eerst alle values computen van elke internal node en dan terugprogageren we de Jacobiaan adhv chain rule: https://jan.ucc.nau.edu/~ns46/238/jacobi.pdf, dan hebben we de gradient naar $W_i$.
+Het uiteindelijke doel is natuurlijk om een weight matrix te bekomen. 
+\paragraph{Afgeleiden naar matrixelementen.}
+Voor $\boldsymbol{y} = W\boldsymbol{x}$ met $W \in \mathbb{R}^{m \times n}$ geldt
+$y_i = \sum_j W_{ij} x_j$, dus
+\[
+\frac{\partial y_k}{\partial W_{ij}} =
+\begin{cases}
+	x_j & \text{als } k = i,\\
+	0   & \text{anders.}
+\end{cases}
+\]
+Gewicht $W_{ij}$ beïnvloedt enkel output $y_i$, met factor $x_j$.
+Na het rij per rij flattenen van $W$ is de Jacobiaan blokdiagonaal:
+\[
+J^{\boldsymbol{y}}_{W} =
+\begin{bmatrix}
+	\boldsymbol{x}^\top & \boldsymbol{0} & \cdots & \boldsymbol{0}\\
+	\boldsymbol{0} & \boldsymbol{x}^\top & \cdots & \boldsymbol{0}\\
+	\vdots & & \ddots & \vdots\\
+	\boldsymbol{0} & \boldsymbol{0} & \cdots & \boldsymbol{x}^\top
+\end{bmatrix}
+\quad (m \times mn).
+\]
+
+\paragraph{In een netwerk.}
+Neem $\boldsymbol{w} = W_2 \boldsymbol{v}$, waarbij $\boldsymbol{y}$ via $\boldsymbol{w}$ van $W_2$ afhangt.
+De kettingregel geeft
+\[
+J^{\boldsymbol{y}}_{W_2} = J^{\boldsymbol{y}}_{\boldsymbol{w}}\, J^{\boldsymbol{w}}_{W_2}
+= J^{\boldsymbol{y}}_{\boldsymbol{w}} \otimes \boldsymbol{v}^\top,
+\qquad
+\frac{\partial y}{\partial (W_2)_{ij}} = \frac{\partial y}{\partial w_i}\, v_j .
+\]
+Analoog geldt $J^{\boldsymbol{y}}_{W_1} = J^{\boldsymbol{y}}_{\boldsymbol{u}} \otimes \boldsymbol{x}^\top$ voor $\boldsymbol{u} = W_1\boldsymbol{x}$.
+
+\paragraph{Praktisch.}
+Voor een scalaire kost $\ell$ met $\boldsymbol{\delta} = \partial \ell / \partial \boldsymbol{w}$ is
+\[
+\frac{\partial \ell}{\partial W_2} = \boldsymbol{\delta}\, \boldsymbol{v}^\top
+\quad (\text{uitwendig product, } m \times n).
+\]
+Kort gezegd: de afgeleide rechts van een gewicht maal de waarde links ervan.
+
+\subsection{Training een computational graph}
+\begin{enumerate}
+\item $\theta$ de vector van alle parameters:
+\item  training set T, zoek $\theta$ die een functie van de vorm $\Sigma_{(x,y)\in T}l(f(x;\theta),y) + R(\theta)$ waarbij R een regularizer is.
+\item Opties: \begin{enumerate}
+	\item Gradient descent
+	\item stoch gradient descent
+	\item cycle door dataset, en altijd een stap nemen in richting van het gekozen voorbeeld
+	\end{enumerate}
+\item Neem dus $\theta$ randomly en definieer $\theta -= s\cdot \nabla_\theta l(f(x;\theta),y)$ met s de learnin rate is.
+\end{enumerate}
+
+\section{Convolutional neural networks}
+Vaak gebruikt in computer visie, 2 soorten lagen : (1) convolution , (2) pooling.
+\begin{definition}{Convolution layer}
+Neem een input grote matrix X en kleinere matrix K (kernel) en output een matrix M (map) waarbij $M_{ij}$ aanduid hoe goed K matches submatrix van X startende op $(i,j)$. Of nog : $\Sigma_i \Sigma_j A_{ij} B_{ij}$
+\end{definition}
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 12.29.43"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-12}
+\end{figure}
+\end{example}
+Een convolutie laag  bestaat uit verschillende convolutie nodes, die allemaal een andere kernel representeren.
+We kunnen ons ook inbeelden dat de input X een tensor is (bvb een RGB foto met 3 lagen), als K dan ook een tensor is kunnen we dezelfde mapping procedure volgen.
+\begin{definition}{Pooling layer }
+Het verlagen van de resolutie van de map, door bijvoorbeeld het gemiddelde te nemen van een vierkant cellen:
+\end{definition}
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-10-30 at 12.34.46"}
+	\caption{}
+	\label{fig:screenshot-2026-10-30-at-12}
+\end{figure}
+We kunnen een verzameling van n 2D maps ook als tensor bekijken (diepte n), hierop kunnen we convolutie en pooling op repititief uitvoeren) en hierna kunnen we dan een meer typische functie op uitvoeren voor classificiatie te doen. De eerste lagen gaan transformeren van space naar space.
+\end{example}
+Enkele toepassingen op de industrie:
+ResNet heel populair omdat het soms lagen gaat skippen ("bypassing"), want het bleek dat meer lagen soms voor slechtere resultaten zorgde.
+Het trainen van een CNN (convulational neural network) zal vaak gebeuren door  pre-trained networks (op bvb images), dit is computationeel beter. Een echter grote pitfall is dat we niet echt weten wat er binnenin de cnns gebeurd alsook dat hij vaak vrij simpel te "tricken" is.
+
+\section{Recurrent neural networks}
+Wat als we ipv met lagen ook achterwaardse connecties hadden? De output van een neuron wordt aan neuronen van een eerdere laag gegeven, wat betekent dit? We kunnen dan de computationele graaf bekomen door het netwerk te "unfolden", dit soort netwerk kunnen we bvb gebruiken om een  sequence $x^{(t)} $ te processen.
+\subsection{Training recurrent netwerken}
+Functie leren uit voorbeelden $([x^{(1)},\dots,x^{(k)}], y)$ hiervoor kunnen we standaard backpropagatie algoritme over de equivalente computationele graaf gebruiken. \textbf{Probleem:} voor lange sequenties, kunnen early inputs heel weinig of heeel veel effect hebben op de parameter update. Dit concept noemen we de \textbf{vanishing of exploding gradient}.
+
+\subsection{Gated recurrent neural networks}
+Hoe leren we wat de optimale time scale is een oplossing hiervoor:
+Er zijn "gated" connecties, hebben een fixed weight, maar deze wordt ge multiplied door de ouput van een andere node. Verschillende versies ervan
+\subsection{Long Short term memoery networks (LSTMs)}
+Stel we hebben een RNN met een i'de hidden neuron $h_i$ en deze wordt computed door $tanh(b_i + w_ix^{(t)} + r_ih^{(t-1)}$ met w de input weights en $r_i$ de recurrente weights. Een LSTM beval een LSTM cell $s_i$ tussen de hidden node en de input laag.  Deze cell heeft:
+\begin{itemize}
+\item \textbf{een gated self-loop} het gewicht van de loop at time t is afhankelijk van $x^{(t)} en h^{(t-1)}$ : $f^{(t)}_i = \sigma(b^f_i + w^f_ix^{(t)} + r^f_ih^{(t-1)})$, zodat als $f^{(t)}_i = 0$ de cell reset en het vergeet wat het contained. Deze gate noemen we ook de \textbf{forget gate}
+\item De input van de LSTM cell is dus ook gated door $g^{(t)}_i =  \sigma(b^g_i + w^g_ix^{(t)} + r^g_ih^{(t-1)})$. Het negeerd dus mogelijke input op tijd t.
+\item \textbf{output gate} tussen $s_i$ en $h_i$: $h^{(t)}_i = \sigma(b^o_i + w^o_ix^{(t)} + r^o_ih^{(t-1)}) * tanh(s^{(t)}_i)$.
+\end{itemize}
+Bijgevolg is de nieuwe waarde van de cell : $s^{(t)}_i = f^{(t)}_is^{(t-1)}_i + g^{(t)}_i tanh(b_i + w_ix^{(t)} + r_ih^{(t-1)}$, $f_i$ toont aan hoeveel we willen "onthouden" van de vorige iteratie
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-06 at 14.17.00"}
+	\caption{}
+	\label{fig:screenshot-2026-11-06-at-14}
+\end{figure}
+LSTMs versus normalel RNN, zullen de states van de hidden notes "decayen" (de invloed van de vorige iteraties zal altijd minder worden door de tanh functie) LSTM kan onthouden. We kunnen natuurlijk ook meerdere lagen LSTMs invoeren.
+We introduceren ook nog kort de notie van \textbf{bidirectionele RNNs} waarbij de input sequentie volledig gekend is (denk aan een volledige zin als input, ipv woord per woord). Dan kunnen we ipv enkel van links nr rechts ook omgekeerd gaan. 
+\section{Sequence to sequence leren en natural language translatie}
+\begin{definition}{Sequence leren}
+Leern een functie $f : \mathcal{X}^* \rightarrow \mathcal{Y}^*$ die een sequentie van vectors $ x_1,\dots,x_n$ mapped op een andere sequentie $y_1,\dots,y_m$. Waarbij $m=n$ niet hoeft te gelden en $x_i y_i$ niet volledig hoeft te bepalen. 
+\end{definition}
+We moeten woorden als vectors representeren, hoe doen we dit? Het mappen van woorden in vector ruimte noemen we \textbf{embedding}.
+We willen woorden met gelijkaardige betekenissen mappen op niet veel verschillende vectors. Wanneer zijn deze gelijk? 
+\begin{itemize}
+\item \textit{exact} gelijk als we in elke zin waar x gebruikt wordt ook y kunnen zetten
+\item \textit{similar} als we dit vaak kunnen doen
+\end{itemize}
+
+\subsection{GloVe embedding}
+Het verschil tussen 2 woorden is $v_1- v_2$ (denk aan de eigenslur) .
+We kunnen dit verschil afhankelijk van de context maken door het projecten op een woord vector $(v_1-v_2)\cdot c$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-06 at 14.42.22"}
+	\caption{}
+	\label{fig:screenshot-2026-11-06-at-14}
+\end{figure}
+Noem dit contextwoord $v_3$. Noteer met $P(v_i)$ de kans dat een willekeurig woord gelijk is aan $v_i$, en met $P(v_i \mid v_j)$ de kans dat een willekeurig woord in de context van $v_j$ gelijk is aan $v_i$. We willen dat $(v_1 - v_2)\cdot v_3$ groot is als
+\[
+\frac{P(v_1 \mid v_3)}{P(v_2 \mid v_3)}
+\]
+groot is. Het probleem is dat we hier geen rekening houden met de frequentie van de woorden zelf. Daarom kijken we naar hoe $v_3$ de kansen \emph{verandert}:
+\[
+(v_1 - v_2)\cdot v_3 \sim \frac{P(v_1 \mid v_3) / P(v_1)}{P(v_2 \mid v_3) / P(v_2)}.
+\]
+Door de log te nemen, bekomen we een gelijkheid (links een verschil, rechts een verhouding):
+\[
+(v_1 - v_2)\cdot v_3 = \log \frac{P(v_1 \mid v_3) / P(v_1)}{P(v_2 \mid v_3) / P(v_2)}.
+\]
+Hierna kunnen we gewoon de relatieve frequenties invullen: $P(v_i \mid v_j) = n_{ij}/n_j$ en $P(v_i) = n_i/n$. Zo bekomen we uiteindelijk
+\[
+v_i \cdot v_j = \log n_{ij} - \log n_i - \log n_j.
+\]
+De effectieve GloVe werkt nog een beetje anders: paren met weinig co-occurrences tellen veel minder mee, en paren met $n_{ij} = 0$ helemaal niet. Dat moeten we manueel doen, want anders krijgen we $\log 0 = -\infty$, wat voor numerieke instabiliteiten zorgt.
+We kunnen hierna ook leuke wiskunde doen met woord vectors (eigenslur).
+
+\subsection{Sequentie tot sequentie}
+Het basis idee encoder-decoder structuur:
+\begin{itemize}
+\item Encoder RNN maps sequentie naar 1 vector (state van RNN na parsen)
+\item Decoder mapt vector terug naar sequence 
+\end{itemize}
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-06 at 15.12.41"}
+	\caption{}
+	\label{fig:screenshot-2026-11-06-at-15}
+\end{figure}
+
+\end{example}
+
+\subsection{Adding Attention}
+Het idee hier is dan : mappen intermediate states op intermediate states, ipv end state na lezen op start state generatie.
+\begin{definition}{Attention}
+Hidden states van encoder na het j-de woord als $h^{(j)}$ en de hidden states van de decoder na output i-de woord $s^{(i)}$. Een nueral network is geleerd die een functie $a(s,h)$ representeerd die en uitlegd in welke grote s de state h matched. Dit model wordt geleerd als deel van het volledig translatie model.
+Voor $h^{(j)}$ kunnen we zeggen dat het grotendeels is bepaald door het woord op positie j. Maar ook door voorlopende woorden hebben invloed. Bij bidirectionele beide richtingen invloed.Dit noemen we dan een woord in context.
+\end{definition}
+We zullen vaak een softmax-weighted average nemen over alle input staten, waarbij de beste matching vector extra gewicht krijgt.
+$w_i = \frac{\exp\left(a(s, h^{(i)})\right)}{\sum_j \exp\left(a(s, h^{(j)})\right)}$
+	
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-06 at 15.26.24"}
+	\caption{}
+	\label{fig:screenshot-2026-11-06-at-15}
+\end{figure}
+De state s verklaard een beetje wat voor woord we vervolgens nodig hebben. Dan worden alle encodings van $h^{(j)}$ vergeleken met s, en degene die het beste past  wordt geselecteerd. State s is een query die info haalt uit $h^{(1)},\dots,h^{(n)}$.
+
+\subsection{Attention is all you need}
+We kunen het RNN aspect volledig laten vallen, enkel attention behouden.
+We kunnen attention ook als vector dictionary beschouwen.
+Key value paren $(k_i,v_i)$ elk een vector , query q, mapping $m(q) = \frac{\Sigma_i (exp(q \cdot k_i)\cdot v_i}{\Sigma_i (exp (q \cdot k_i))}$
+
+Het idee is dus dat dit een vector dicht bij $v_i$ zal geven voor de key die het beste bij q past.
+
+We kunnen nu 3 projecties beschouwen : q,k,v, definieer matrices:
+$Q,K,V : Q_{:i} = q(x^{(i)}),...$ waarbij $x^{(i)}$ het i-de woord id zin is.
+\begin{itemize}
+\item $K^Tq(x)$ heeft als i-de comp $k(x^{(i)}) \cdot q(x)$ = de match hiertussen
+
+\item $V\cdot softmax(K^Tq(x))$ is de lineaire combinatie van V gebaseerd op deze matches
+\item $V\cdot softmax(K^TQ)$ is dit voor elke q.
+\end{itemize}
+Hierna kunnen we \textbf{aandacht} als volgt definieren:
+$Attention(Q,K,V) = V \cdot softmax(\frac{K^TQ}{\sqrt{d_k}})$.
+Waarbij $d_k$ een schaal factor is van de dimensionaliteit van de sleutels.
+
+\subsection{BERT}
+Idee : \textbf{pre trainen} de transformer encoder op unsupervised, taak onafhankelijke manier en \textbf{fine tunen} op een supervised manier voor de specifieke taak.
+
+\section{Auto-Encoders en generatieve modellen}
+We zien hier minder diepgang(niet de wiskunde erachter), dus ik ga ook gwn de grote lijnen proberen noteren. Belangrijk is dat het wel erg relevant is in de context van generatieve AI (gpt).
+
+Basis principe:  trein een model dat input naar een latent space "encoder" en terug "decoder", zodat de output een reconstructie is van de input.
+Reconstructie kan zijn identiek aan de input maar soms ook niet.
+Het nut zit in de beperking: als de latente vector $h$ kleiner is dan $x$ (een \term{bottleneck}), kan het netwerk niet zomaar kopiëren en moet het de structuur van de data leren. De autoencoder leert dus een nieuwe representatie van de input.
+\begin{itemize}
+	\item \textbf{Compressie}: lager-dimensionale $h$ en $\hat{x} = x$ geeft verliesloze compressie.
+	\item \textbf{Denoising / imputatie}: als de input ruis bevat, kan de reconstructie een gezuiverde versie zijn.
+\end{itemize}
+
+\begin{example}[8-3-8 autoencoder]
+	Een 2-laags perceptron met 8 inputs, 3 hidden nodes en 8 outputs, getraind met output = input op one-hot codes van de getallen 1--8. Dit is unsupervised, maar we kunnen gewone backprop gebruiken: het label van $x$ is $x$ zelf. Omdat $2^3 = 8$ convergeert de hidden laag naar een binaire codering (bv.\ $1 \mapsto 101$, $2 \mapsto 100$, \dots).
+\end{example}
+
+\paragraph{Dimensiereductie} Vergelijkbaar met PCA, maar:
+\begin{itemize}
+	\item PCA is lineair, een AE met niet-lineaire activaties niet noodzakelijk.
+	\item Ook een lineaire AE geeft niet noodzakelijk orthonormale latente vectoren zoals PCA.
+	\item De hidden laag kan ook groter zijn dan de input, dan regulariseren we zodat $h$ \term{sparse} is.
+\end{itemize}
+Meer lagen in encoder en decoder geven een complexere encodering.
+
+\begin{definition}{Denoising autoencoder}
+	Train op paren $(\tilde{x}, x)$ met $\tilde{x}$ een versie van $x$ met ruis. Hebben we enkel propere data, dan voegen we zelf ruis toe. Analoog voor ontbrekende waarden: laat waarden weg en train om ze te reconstrueren.
+\end{definition}
+
+\subsection{Generative adversarial networks}
+Predictieve netwerken modelleren $p(y \mid x)$, \term{generatieve} netwerken $p(x,y)$: ze kunnen nieuwe data maken. Observatie: ruis op $h$ geeft betekenisvollere veranderingen dan ruis op $x$ (features i.p.v.\ pixels). Een random $h$ zou dus een nieuwe, realistische $x$ kunnen geven, maar een gewone decoder is daar niet op getraind.
+
+Een GAN traint twee netwerken tegen elkaar:
+\begin{itemize}
+	\item \textbf{Generator} $G$ (de decoder): maakt $G(h)$ uit een random $h \sim p_h$.
+	\item \textbf{Discriminator} $D$: output in $(0,1)$, onderscheidt echte data van $G(h)$.
+\end{itemize}
+\[
+V(G,D) = \E_{x\sim T}[\log D(x)] + \E_{h\sim p_h}[\log(1 - D(G(h)))]
+\]
+$D$ maximaliseert $V$ (dicht bij 1 voor echte data, bij 0 voor nep), $G$ minimaliseert $V$. Ze trainen om de beurt, zoals een valsemunter tegen de politie.
+\begin{sidenote}
+	In de praktijk maximaliseert $G$ eerder $\log D(G(h))$: zelfde doel, maar sterkere gradiënten in het begin, wanneer $D$ de nep nog makkelijk herkent.
+\end{sidenote}
+
+\subsection{Variational autoencoders}
+Probleem met een gewone AE: de latente ruimte heeft ``gaten'', dus een random $h$ of interpoleren tussen trainingspunten geeft onzin. Een \term{VAE} mapt $x$ op een \emph{verdeling} over $h$ (en $h$ op een verdeling over $x$), zodat de latente ruimte
+\begin{itemize}
+	\item \textbf{continu} is: dicht in latente ruimte $\Leftrightarrow$ dicht in inputruimte,
+	\item \textbf{volledig} is: elke $h$ decodeert naar iets zinnigs.
+\end{itemize}
+Generatief model: $h \sim p_\theta(h)$, dan $x \sim p_\theta(x\mid h)$ (decoder). De posterior $p_\theta(h \mid x)$ is onberekenbaar (integraal over $h$), dus leren we een encoder $q_\phi(h \mid x)$ die hem benadert. We maximaliseren de \term{ELBO}:
+\[
+\log p_\theta(x) - D_{KL}\big(q_\phi(\cdot \mid x)\,\|\,p_\theta(\cdot \mid x)\big)
+\]
+Het doel is niet perfecte reconstructie, maar realistische variaties van $x$ genereren.
+
+\begin{sidenote}
+	Diffusion-modellen (Stable Diffusion, DALL-E 2) bouwen verder op het denoising-idee: leer ruis stap voor stap verwijderen, en start bij generatie vanuit pure ruis.
+\end{sidenote}
+
+
+
+\chapter{Reinforcement learning en Markov decision processes}
+\section{Introductie}
+\begin{example}{Pong}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-26 at 16.57.26"}
+	\caption{}
+	\label{fig:screenshot-2026-11-26-at-16}
+\end{figure}
+Stel we willen met een artificiele agent bepalen of we up or down gaan?
+Het manueel collecten van een database is niet altijd haalbaar of mogelijk.
+Verder legt human supervision een limiet op wat een agent kan leren. (Kunnen enkel mimicen, nooit beaten).
+\end{example}
+
+Hiervoor zullen we reinforcement leren gebruiken:
+\begin{definition}{reinforcement leren}
+Leren wat te doen, hoe mappen van situaties op acties, de agent interacts met de enviroment en maximaliseerd een numerical signal, dat we de reward noemen.
+\end{definition}
+Elke eigenschappen:
+\begin{itemize}
+\item geen supervisor, enkel een reward signal
+\item guided by trial en error
+\item de reward kan delayed zijn (weten niet "welke" actie leidt tot reward functie stijgen)
+\item de agent heeft heeft door zijn acties invloed op welke data het krijgt
+\item als de agent leert , zal de data die het verzameld shiften 
+\end{itemize}
+Toepassingsgebieden:
+\begin{itemize}
+\item Games
+\item datacenter cooling
+\item traffic light controlling
+\item robotic arm manufactering
+\item LLM alignment
+\end{itemize}
+\section{Markov Decision Processen (MDP)}
+We zien dat de agent de learner en beslissingmaker is , de enviroment noemen we alles buiten de agent (dus mogelijk ook andere agents...).
+De agent en enviroment interacten continu, op discrete timesteps t:\\
+\begin{enumerate}
+\item Krijgt de agent een beschrijving van de state $S_t \in \mathcal S$ 
+\item Selecteren een actie $A_t \in \mathcal A$ 
+\item Een timestep later respond de enviroment met een nieuwe numerical reward $R_{t+1} \in \mathcal R \subset \mathbb R$ en zijn volgende state. 
+\end{enumerate}
+We zien hier dat $R_t$ en $S_t$ eindige random vars zijn. Gedrag van MDP hangt volledig af van hoe deze gedefinieerd zijn.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-26 at 17.06.00"}
+	\caption{Feedback loop}
+	\label{fig:screenshot-2026-11-26-at-17}
+\end{figure}
+Binnen een MDP, elke volgende state s' en reward r hebben een goed gedefinieerde kans om te gebeuren op tijd t gegeven $S_{t-1} = s$ en $A_{t-1} = a$, of nog :
+\[
+p(s',r| s, a) = Pr\{S_t = s', R_t = r | S_{t_1} = s , A_{t-1} = a\} \forall s,s' \in \mathcal S, r \in \mathcal R , a \in \mathcal A
+\]
+Dit beschrijf in feite de hele omgeving, hebben niets anders nodig. Hebben geen kennis nodig over vorige states(dit is \textbf{Markov property}). 
+MDP is een flexible framework:
+\begin{itemize}
+\item time-steps hoeven niet naar tijd te verwijzen
+\item acties kunnen low en high-level zijn (effectieve controls nabootsen, of zeggen "ga naar..")
+\item state kan ook high of low level zijn
+\end{itemize}
+\begin{definition}{MDP}
+	Definieren als het tupel $ (\mathcal{S, A}, P, R)$ waar S en A de states en actie spaces zijn. $P(s' | s, a)$ transitie probability is. $R(s,a) = \mathbb E[R_{t+1} | S_t = s, A_t = A]$ 
+\end{definition}
+
+\section{Rewards, returns, episodes}
+In real life:all of what mean by GOALS and purposes cna be well thought of maximization of the expected value of the cumulative sum of a scalar signal , called reward -Zwepie xx
+Het is een simpele maar sterke tool, de rewards indicate wat we moeten doen, geen impliciete info over hoe bvb schaken: geen value voor opp pieces te nemen.\\
+\textbf{Return}: kiezen van een actie om de maximale cumulatieve reward op langte termijn te behalen.
+We definieren de return $G_t$ als elke functie van de sequentie van rewards die we willen maximaliseren. Bijvoorbeeld $G_t = R_t + R_{t+1} + \dots + R_T$ waarbij T de finale stap is. Deze definitie houd enkel steek als er een finale stap is. Vooral nuttig als de interactie tussen agent \& enviroment in 'subsequences' te beschrijven valt, genoteerd als episodes $ \mathcal S^+ := S \cup \{terminalstate\}.$ Bij continue taken zien we eerder $ G_t = \Sigma_k^{\infty}\gamma^k R_{t+k+1}$\\ Hieruit volgt ook de belangrijke definitie : $G_t = R_{t+1} + \gamma G_{t+1}$
+\section{Eindige markov processen}
+\subsection{Waarde functies en policies}
+Bij reinforcement leren (RL) hebben we 2 vragen:
+\begin{enumerate}
+\item Hoe goed is het om in een bepaalde staat te zijn?
+\item Hoe goed is het om een bepaalde actie in een bepaalde staat te nemen?
+\end{enumerate}
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-28 at 16.36.35"}
+	\label{fig:screenshot-2026-11-28-at-16}
+\end{figure}
+Stel we zitten links boven, hoe goed is deze situatie? Het is mogelijk complex om te bepalen.
+\end{example}
+\begin{definition}{Policy}
+Een policy is een \textbf{mapping} van states naar probabilities van acties. We noteren $\pi(a|s )$ als de kans dat we actie $A_t = a$ nemen als de state $S_t = s$ is en we policy $\pi$ volgen.
+\end{definition}
+Een extreem simpel voorbeeld van een policies.
+\begin{example}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-28 at 16.45.28"}
+	\label{fig:screenshot-2026-11-28-at-16}
+\end{figure}
+
+\end{example}
+\begin{definition}{State-value function}
+De state value functie $v$ van een state $s$ onder policy $\pi$ genoteerd als $ v_\pi(s)$ is 
+de verwachte return als we starten in state s op tijd t en volgen $\pi$ achteraf: 
+$ v_\pi(s) := \mathbb{E}[G_t | S_t  = s] = \mathbb{E}[\Sigma_k^{\infty}\gamma^k R_{t+k+1} | S_t = s]$ 
+\end{definition}
+\begin{definition}{state-action-value function}
+State actie waarde q van actie a in state s onder policy $\pi$ is de verwachte return als we starten in state s op tijd t , nemen actie a en  volgen $\pi$ achteraf: 
+$q_\pi(s,a) = \mathbb{E}[G_t | S_t  = s, A_t = a] = \mathbb{E}[\Sigma_k^{\infty}\gamma^k R_{t+k+1} | S_t = s, A_t = a]$ 
+\end{definition}
+We definieren \textbf{value functies} als paren van state en state-action functies. We kunnen intuitief over deze functies denken als evaluatie, een value functie zegt ons hoe goed het is om een bepaalde policy te volgen.
+Er bestaat ook een recursiefe formule voor de value functie te bepalen (bewijs komt erop neer om de recurstie voor return in te vullen en hiermee te werken). 
+\[
+v_\pi(s) = \Sigma_a \pi(a|s) \Sigma_{r,s'}p(r,s' | a, s)[r + \gamma v_\pi(s')]
+\]
+Deze formule staat ook wel gekend als de \textbf{Bellman-formula}, intuitief legt het de value van een state vast aan de hand van de value van zijn succesor states
+\subsection{Optimale policies en optimale value functies}
+We zoeken een optimale policy $\pi_\star$ zoeken die de verwachte return maximaliseerd: \[
+\pi_\star := \underset{\pi}{\text{argmax}}\mathbb{E} [G_t | S_t = s] \forall s = \underset{\pi}{\text{argmax}}\mathbb{E} v_\pi(s) \forall s
+\]analoog zien we dat $v_\star(s) := \underset{\pi}{\text{max}} v_\pi(s)$ en $ q_\star(s,a) = \underset{\pi}{\text{max}} q_\pi(s,a)$.\\
+Nu kunnen we ons nog afvragen of er een Bellman-achtige consistentie vergelijking is voor $v_\star$, stel nu dat we $q_\star$ kennen , dan volgt dat:\[
+v_\star(s) = \underset{a}{\text{max}}\Sigma_{s',r}p(s',r | s, a) [r + \gamma v_\star(s')]
+ \label{v-star}
+\] Het bewijs hiervan is als volgt:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-11-28 at 17.08.00"}
+	\caption{Niet heel erg benoemenswaardig.}
+	\label{fig:screenshot-2026-11-28-at-17}
+\end{figure}
+Belangrijk is dat deze vergelijkingen\ref{v-star} recursief zijn dus eigenlijk stelsel van niet lineaire equations binnen $| S|$ , bijgevolg zijn deze oplosbaar als we de de kansen $p(s',r | s, a)$ kennen en genoeg compute hebben (tijd om papa Jensen Huang te bellen.)
+\begin{example}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\linewidth]{"fotos/Screenshot 2026-11-28 at 17.15.06"}
+	\caption{$v_\star$ bepaald op het eerdere spel, merk op dat dit een volledig deterministisch spel is dus dat $p(s',r | s, a) \in \{0,1\}$}
+	\label{fig:screenshot-2026-11-28-at-17}
+\end{figure}
+
+Stel nu dat we ervan uitgaan dat we $v_\star$ kenne, hoe bepalen we dan een policy $\pi_star$?
+We zullen aan \textbf{one-step search} doen:
+\begin{itemize}
+\item bezoek de volgende state
+\item assign nul-kans op acties die je naar niet-optimale volgende states brengen
+\item rest van de kansen kan vrij verdeeld worden
+\end{itemize}
+
+\end{example}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}

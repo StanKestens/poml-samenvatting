@@ -1,6 +1,6 @@
 # Bijdragen
 
-Fouten gevonden of iets toe te voegen? Graag!
+Voor fouten of extra diepgang. Voor het maken van de samenvatting is geen AI gebruikt (buiten voor de omgeving op te zetten), laten we dit aub zo houden. 
 
 ## Hoe
 

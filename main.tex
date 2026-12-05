@@ -1931,12 +1931,329 @@ We zullen aan \textbf{one-step search} doen:
 \item assign nul-kans op acties die je naar niet-optimale volgende states brengen
 \item rest van de kansen kan vrij verdeeld worden
 \end{itemize}
-
 \end{example}
 
+\section{De reinforcement learning cycle}
+\begin{enumerate}
+\item Beginnen van random polcy
+\item Evalueren hoe goed deze policy is (policy evaluation)
+\item Gebruiken deze value om een betere policy te vinden(policy improvement)
+\item Herhaal 2,3 tot we geen improvement meer kunnen halen
+\end{enumerate}
+\subsection{Policy evaluation}
+Gegeven een policy $\pi(a|s)$ , bereken de state-value functie $v_\pi(s)$ van de policy, we kunnen ook $q_\pi(s,a) $ als uitvoer nemen
+\subsection{Policy improvement}
+Gegeven deterministische policies $\pi , \pi'$ zodat :
+\[
+q_\pi(s,\pi'(s)) \geq v_\pi(s)
+\]
+dan is $\pi'$ even goed of beter als $\pi$, maw $v_{\pi'}(s) \geq v_\pi(s)$
+
+We kunnen de nieuwe policy $\pi'$ bepalen door elke state de \textbf{greedy} actie te nemen in regards to $q_\pi(s,a)$:
+\[
+\pi'(s)= \underset{a}{argmax}q_\pi(s,a)
+\]
+Dit zorgt dat de volgende eigenschap voldaan is:
+$q_\pi(s,\pi'(s))   = \underset{a}{max}q_\pi(s,a) \geq \Sigma_a \pi(s|a)q_\pi(s,a) = v_\pi(s)$ 
+
+We kunnen ons nu afvragen wat we moeten:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 11.42.55"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-11}
+\end{figure}
+Ja met andere woorden dus we done in that case omdat je optimaal bent (shocker dit hele vak is gradient descent)
+
+\section{Dynamic Programming}
+Herinnering:
+\[
+v_\pi(s) = \sum_a \pi(a|s) \sum_{r,s'} p(r,s'|a,s)\,[r + \gamma v_\pi(s')]
+\]
+Waarbij de $\pi$- en $p$-waarden de input zijn en $v$ de output.
+We kunnen dit ook bekijken als een \textit{assignment}:
+\[
+v_\pi(s) \gets \sum_a \pi(a|s) \sum_{r,s'} p(r,s'|a,s)\,[r + \gamma v_\pi(s')]
+\]
+Deze assigment kunnen we herhalen tot we een vast punt bekomen.
+Begin met random value functie $v_0$ voor $\pi$ bereken $v_1,v_2,v_3,\dots$ aan de hand van de bellman vergelijkingen:
+\[
+v_{k+1}(s) = \sum_a \pi(a|s) \sum_{r,s'} p(r,s'|a,s)\,[r + \gamma v_k(s')]
+\]
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 12.09.16"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-12}
+\end{figure}
+Dus stappen: gegeven een policy, zoek zijn value, en dan gegeven de value vinden we een betere policy:
+$\pi(s) \overset{E}{\rightarrow} v_\pi(s)$ en $v_\pi(s) \overset{I}{\rightarrow} \pi'(s)$. Dit process herhalen we:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 12.14.44"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-12}
+\end{figure}
+Nadeel : E neemt veel langer dan I, E stop namelijk pas op convergentie $\rightarrow$ we zullen na elke stap policy evaluatie een policy improvement doen.
+
+1 stap policy evaluatie:
+\[
+v_{k+1}(s) = \sum_a \pi(a|s) \sum_{r,s'} p(r,s'|a,s)\,[r + \gamma v_k(s')]
+\]
+1 stap policy improvement:
+\[
+\pi'(s) = \underset{a}{argmax} \Sigma_{r,s'}p(r,s'|a,s)\,[r + \gamma v_k(s')]
+\]
+of gecombineerd:
+\[
+v_{k+1}(s) = \underset{a}{max}\Sigma_{r,s'}p(r,s'|a,s)\,[r + \gamma v_k(s')]
+\]
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 12.22.58"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-12}
+\end{figure}
+
+\subsection{Monte Carlo}
+Stel we kennen de kansen niet:
+\[
+v_\pi(s) = \sum_a \pi(a|s) \sum_{r,s'} p(r,s'|a,s)\,[r + \gamma v_\pi(s')]
+\]
+Waarbij de $\pi$ input waarden zijn en de p waarden unknown zijn.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 12.24.23"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-12}
+\end{figure}
+Omdat dit een hel zou zijn:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 12.39.47"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-12}
+\end{figure}
+Dit laaste komt overene met $\mathbb{E}[G_t | S_t = s]$
+Waarbij $G_t$ de return functie is.
+Zo kunnen we de volgende formule bepale:
+\[
+v_\pi(s) \approx V_\pi(s) = \frac{1}{N}\Sigma_{\tau} G_\tau 
+\]
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 13.02.53"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-13}
+\end{figure}
+Een episode is een volledige run van de agent in de omgeving, van begin tot eindtoestand. $S_0$ is state nul, door $A_0$ actie 0 krijgt die return 1($R_1$) en gaat die naar $S_1$ .
+De laatste 3 lijnen
+Zodat:$ V_\pi^t(S) = 1/N \Sigma_{\tau} G_\tau$, een incrementele update voor elke episode met reward $G^{t+1}$:\\
+$V_\pi^{t+1}(S) = V_\pi^{t}(S) + 1/N (G_t - V_\pi^{t}(S))$
+Een gevaar hierbij is dat het kan voorkomen dat geen elk pad (geen elke episode) door een bepaalde state $s\in \mathcal S$ zal gaan, hiervoor moeten we een oplossing hebben:
+We zullen alle acties in elke state een kleine kans geven:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 13.47.48"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-13}
+\end{figure}
+Idee : meestal beste actie, heel af en toe willekeurig, hierdoor heeft elke actie altijd een kans $\epsilon / |A| $ 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 13.49.12"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-13}
+\end{figure}
+
+\section{Temporal difference}
+We zoomen in op de lijn : \texttt{Generate a new episode}, het nadeel hiervan is dat we dus een volledige episode moeten uitspelen, omdat G alle beloningen nodig heeft.
+\subsection{Van MC naar TD}
+Incrementele MC-update:
+\[
+V(S_t) \gets V(S_t) + \tfrac{1}{N}\big(G_t - V(S_t)\big)
+\]
+Met de recursieve definitie van de return $G_t = R_{t+1} + \gamma G_{t+1}$ en een vaste stapgrootte $\alpha$ i.p.v.\ $\tfrac{1}{N}$:
+\[
+V(S_t) \gets V(S_t) + \alpha\big(R_{t+1} + \gamma G_{t+1} - V(S_t)\big)
+\]
+Probleem: $G_{t+1}$ is pas gekend op het einde van de episode.
+
+Oplossing: \textit{bootstrapping}, d.w.z.\ vervang $G_{t+1}$ door de huidige schatting $V(S_{t+1})$. Dit geeft TD(0):
+\[
+V(S_t) \gets V(S_t) + \alpha\big(R_{t+1} + \gamma V(S_{t+1}) - V(S_t)\big)
+\]
+We kunnen nu na elke stap updaten, zonder te wachten op het einde van de episode.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 13.56.11"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-13}
+\end{figure}
+Hierdoor kunnen we na elke stap updaten, niet pas na een episode
+Verschil tussen on en off policy (AI):
+Het verschil zit in de vraag welke policy je leert tegenover welke policy je gebruikt om te handelen.
+
+Behavior policy: de policy waarmee je acties kiest en data verzamelt.
+Target policy: de policy waarvan je de waarde wilt leren.
+On-policy: die twee zijn dezelfde. Je leert de waarde van de policy die je zelf volgt, inclusief de exploratie.
+
+Off-policy: die twee zijn verschillend. Je volgt een verkennende policy (bv. $\epsilon$-greedy), maar je leert de waarde van een andere policy, typisch de greedy/optimale.
+
+\section{Advances in RL}
+\subsection{Approximaties in value space}
+Motivatie: heel veel states in een echt probleem:
+Backgammon: $10^{20}$, robots insane veel.
+
+\textbf{Oplossing}: approximate functies voor:
+\begin{itemize}
+	\item Value functies
+	\item Policies
+	\item Models
+\end{itemize}
+We leren een parametric functie die de echte value functie benadert:
+\[
+\hat v(s;w) \approx v_\pi(s) \quad \hat q(s,a;w) \approx q_\pi(s,a)
+\]
+waarbij $w$ een parameter of gewicht d-dim vector is:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 14.08.35"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-14}
+\end{figure}
+Idee: $w \in \mathbb{R}^d \quad d \ll |\mathcal{S}|$
+
+We slaan enkel $d$ values op $\implies$ approximate values voor alle states. Het veranderen van één parameter updatet heel veel states.
+
+\subsubsection{Stochastic Gradient Based methods}
+Algemene manier:
+\begin{align*}
+	V(S_t) &\gets V(S_t) + \alpha\big(G_t - V(S_t)\big) \\
+	w_{t+1} &= w_t + \alpha\big(G_t - \hat v(S_t;w_t)\big)\nabla \hat v(S_t;w_t)
+\end{align*}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 14.15.21"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-14}
+\end{figure}
+\subsubsection{Gradient TD prediction}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 14.16.28"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-14}
+\end{figure}
+Diit werkt ook als $\hat v$  een neuraal netwerk is, enkel hoe je de gradient bepaald is anders.
+\subsection{Deep Q-learning}
+Daarnet zagen we:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"fotos/Screenshot 2026-12-04 at 14.22.08"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-14}
+\end{figure}
+We kunnen ook met functie approximatie:
+\[
+\mathbf{w}_{t+1} = \mathbf{w}_t + \alpha\Big[R_{t+1} + \gamma \max_a \hat q(S_{t+1}, a; \mathbf{w}) - \hat q(S_t, A_t; \mathbf{w})\Big]\nabla \hat q(S_t, A_t; \mathbf{w})
+\]
+Waarbij $\hat q (S_t,A_t;w)$ de Q-value is van een neuraal netwerk, neem input vector repr state $S_t$ en $n = |A_t|$
+
+Neurale netwerken worden meestal gebruikt voor supervisod learning, maar in reinforcement learning hebben we enkel verschillen:
+\subsubsection{Data points correlated}
+\begin{itemize}
+\item supervised learning data is iid
+\item RL , hoog gerelateerd
+\item kan leiden tot overfitting, en forgetting vorige states
+\end{itemize}
+\subsubsection{Changing targets}
+\begin{itemize}
+\item Supervised learning elk input heeft een unieke stabiele target (bvb the klasse)
+\item Q-learing, bootstrapping maakt het een moving target
+\item omdat we de weights updaten, verandert de target ook
+\item Instabiliteit
+\end{itemize}
+\subsubsection{Oplossingen}
+1.
+\begin{itemize}
+\item Data points die gecorreleerd zijn bekijken we als een experience replay
+\item we slagen experience op in een buffer
+\item update de netwerks op sampled minibatch van de buffer
+\end{itemize}
+2.
+\begin{itemize}
+\item changing targets , gebruik een target network
+\item 2 Q-network
+\item een snelle met parameter $\theta$
+\item een trage met param $\theta^-$ 
+Zodat:
+\[
+\theta_{t+1} = \theta_t + \alpha\Big[R_{t+1} + \gamma \max_a \hat q(S_{t+1}, a; \theta^-) - \hat q(S_t, A_t; \theta)\Big]\nabla \hat q(S_t, A_t; \theta)
+\]
+\item het target network wordt upgedate: 
+\begin{itemize}
+	\item Harde update : $\theta_t^- = \theta_t$
+	\item Zachte update =$ \theta_t^- = \tau \theta_t + (1- \tau)\theta_t^-$ 
+\end{itemize}
+\end{itemize}
 
 
+\subsection{Policy based methods}
+Alle methodes tot nu toe waren actie-values methodes, de policies volgen enkel hieruit, maar is dit de correcte aanpak?
+We willen de opitmale policy leren uiteindelijk, hierop direct focusen is een andere approach. Value-functies worden een manier om leren van policy te improven. Deze methodes noemen we \textbf{policy gradients methods}. Algemeen idee:\\
+Hebben algemene policy $\pi(a|s; \theta))$ hierbij is $\theta$ de policy parameter vector.
+Over het algemeen kunnen we zeggen dat \textbf{value based methodes} value functies leren en de policy implicieten definieren (bvb eps-greedy), en dat \textbf{policy based methods} geen value functie leren maar de policy. 
+We definieren de daarom \textbf{actor-critic methods}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\linewidth]{"fotos/Screenshot 2026-12-04 at 14.41.35"}
+	\caption{}
+	\label{fig:screenshot-2026-12-04-at-14}
+\end{figure}
+Na enkel slides intuitie komen we uit op:
+\[
+\theta_{t+1} \gets \theta_t + \alpha\mathbb{E}_{\pi,p}[G_t\nabla ln \pi (A_t | S_t; \theta)]
+\]
 
+Te lui voor dit laatste thank you claud:
+\subsection{Planning}
+De Bellman-vergelijking kunnen we uitschrijven als een boom: vanuit $s$ vertakt elke actie $a$, en elke actie vertakt naar alle mogelijke $(r, s')$:
+\[
+v_\pi(s) = \sum_a \pi(a|s) \sum_{s',r} p(s',r|s,a)\Big[r + \gamma \Big[\sum_{a'} \pi(a'|s') \sum_{s'',r'} p(s'',r'|s',a')\big[r' + \dots\big]\Big]\Big]
+\]
+De methodes verschillen in hoe ze deze boom doorlopen:
+\begin{itemize}
+	\item \textbf{Monte Carlo}: één gesampled pad tot het einde van de episode (sampling = één tak).
+	\item \textbf{TD}: één gesampled pad, maar na één stap stoppen (sampling + bootstrapping).
+	\item \textbf{Dynamic Programming}: alle takken (full width), maar slechts één stap diep (bootstrapping).
+\end{itemize}
+Om meer dan één tak te bekijken hebben we het model $p(s',r|s,a)$ nodig: het is alsof we terug in de tijd gaan en een alternatief proberen. Dit is \textbf{planning}: het model gebruiken om mogelijke oplossingen te verkennen \textit{voor} we met de omgeving interageren.
+
+Waarom slechts één stap diep zoals in DP, en waarom alle takken?
+\begin{itemize}
+	\item Sommige transities zijn heel onwaarschijnlijk, dus niet interessant.
+	\item Sommige takken leiden tot een heel lage return, dus ook niet interessant.
+\end{itemize}
+$\implies$ We houden een willekeurige deelboom bij met enkel de veelbelovende takken. Dit is het idee achter \textbf{Monte Carlo Tree Search (MCTS)}.
+
+\subsubsection{AlphaZero}
+Deep RL-algoritme voor tweespeler-zero-sum-spellen (schaken, go, \dots).
+\begin{itemize}
+	\item De regels van het spel zijn gekend, maar voor een volledig model van de omgeving moeten we ook de tegenstander kennen. In single-agent RL is de tegenstander deel van de omgeving.
+	\item Oplossing: \textbf{self-play}, de tegenstander is de agent zelf. Regels + self-play $\implies$ model-based $\implies$ we kunnen planning gebruiken.
+\end{itemize}
+Ingrediënten:
+\begin{itemize}
+	\item Leert enkel via self-play.
+	\item Een diep neuraal netwerk voorspelt twee dingen:
+	\begin{enumerate}
+		\item \textbf{Policy}: een kansverdeling over zetten (actor).
+		\item \textbf{Value}: de verwachte return vanuit een positie (critic).
+	\end{enumerate}
+	\item MCTS om de veelbelovende zetten vooruit te verkennen.
+\end{itemize}
+$\implies$ AlphaZero is (ongeveer) actor-critic + MCTS.
 
 
 
